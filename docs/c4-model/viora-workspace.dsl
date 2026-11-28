@@ -88,34 +88,29 @@ workspace "Viora" "Software architecture for mitigating olive alternate bearing 
         weather = softwareSystem "Open-Meteo" "External weather service providing historical hourly weather data and forecasts." {
             tags "External"
         }
-        llm = softwareSystem "Groq" "External language model service (OpenAI-compatible API) that rephrases the field assistant's answers and daily summaries." {
+        payment = softwareSystem "Mercado Pago" "External payment service for individual producer subscriptions." {
             tags "External"
         }
-        payment = softwareSystem "Mercado Pago" "External payment service for individual producer subscriptions." {
+        llm = softwareSystem "Groq" "External language model service (OpenAI-compatible API) that rephrases the field assistant's answers and daily summaries." {
             tags "External"
         }
         mail = softwareSystem "Brevo" "External transactional email service for email verification and account recovery." {
             tags "External"
         }
-        distribution = softwareSystem "Firebase App Distribution" "External service that distributes the producer and manager mobile applications to testers." {
-            tags "External"
-        }
 
         # System context
         visitor -> viora "Explores the landing page, plans and app downloads"
-        visitor -> distribution "Downloads the mobile applications"
         producer -> viora "Uses the Android application to record samples and harvests; reviews advice, alerts and the daily summary; asks the assistant"
         manager -> viora "Uses the cross-platform application to sponsor members; reviews territorial risk, sector alerts and intake projections"
         viora -> mapbox "Requests maps to locate, visualise and delimit plots and sectors"
         viora -> weather "Retrieves weather data for winter chill assessment and agroclimatic monitoring"
-        viora -> llm "Requests natural-language rephrasing of assistant answers"
         viora -> payment "Initiates subscription payments and verifies payment status"
         payment -> viora "Notifies payment status changes"
+        viora -> llm "Requests natural-language rephrasing of assistant answers"
         viora -> mail "Requests verification and password recovery emails"
 
         # Containers
         visitor -> landing "Reads product information" "HTTPS"
-        landing -> distribution "Links to the tester invitations" "HTTPS"
         producer -> native "Records field work, reviews advice and alerts, asks the assistant"
         manager -> cross "Reviews member plots, sector risk and intake"
         native -> nativeDb "Reads cache; queues pending field data" "Room / SQL"
@@ -306,19 +301,17 @@ workspace "Viora" "Software architecture for mitigating olive alternate bearing 
             title "Viora - System Context"
             description "People and external software systems interacting with Viora. Scope: olive alternate-bearing mitigation."
             include *
-            include distribution
             autoLayout tb 350 160
         }
         container viora "VioraContainer" {
             title "Viora - Container Diagram"
             description "Complete Container view: applications, data stores, users and all external providers."
-            include visitor producer manager landing native cross nativeDb crossDb api db mapbox weather llm payment mail distribution
-            autoLayout tb 350 200
+            include visitor producer manager landing native cross nativeDb crossDb api db mapbox weather llm payment mail
         }
         container viora "VioraContainerIntegrations" {
             title "Viora - Container Integrations"
             description "External connections of the same containers. Internal stores and users are shown in VioraContainer."
-            include landing native cross api mapbox weather llm payment mail distribution
+            include landing native cross api mapbox weather llm payment mail
             autoLayout tb 350 200
         }
         component api "VioraBackendComponents" {
