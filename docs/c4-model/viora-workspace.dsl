@@ -14,44 +14,59 @@ workspace "Viora" "Software architecture for mitigating olive alternate bearing 
 
             native = container "Android Application" "Producer-focused application. Plots, offline sampling, thinning advice, phenology, agroclimatic and critical alerts, field assistant, harvest settlement and subscription." "Kotlin, Jetpack Compose; Android" {
                 tags "MobileApp"
-                nNavigation = component "App Navigation" "Selects the producer destinations by session; handles validated app links and the back stack." "Kotlin / Navigation Compose"
-                nHome = component "Home UI" "Focused plot with its phase carousel and thinning window, today in the field from the daily summary, alerts card and the guided tour." "Jetpack Compose / ViewModel"
-                nAccount = component "Account and Profile UI" "Sign-up, email verification, sign-in, password recovery and profile editing." "Jetpack Compose / ViewModel"
-                nPlots = component "Plot Management UI" "Registers and edits plots; detects a disabled location service and compares the traced area with the declared one." "Jetpack Compose / ViewModel"
-                nMap = component "Plot Map Adapter" "Encapsulates map rendering, location and polygon editing; returns GeoJSON to the plot screen." "Kotlin / Mapbox Maps SDK, Play Services Location"
-                nSampling = component "Field Sampling UI" "Guides tree sampling; saves drafts locally and shows pending, rejected and synchronised rounds." "Jetpack Compose / ViewModel"
-                nAgronomy = component "Agronomy and Phenology UI" "Shows weather, chill, the alternate-bearing index, the phenological calendar with phase date adjustments and the thinning advice and execution." "Jetpack Compose / ViewModel"
-                nAlerts = component "Alerts UI" "Lists agroclimatic alerts, their detail and snooze, and the critical alerts preference." "Jetpack Compose / ViewModel"
-                nAssistant = component "Field Assistant UI" "Shows the daily field summary and answers the producer's questions, with term help where they appear." "Jetpack Compose / ViewModel"
-                nLogbook = component "Logbook UI" "Records field notes of each plot." "Jetpack Compose / ViewModel"
-                nHarvest = component "Harvest Settlement UI" "Settles the campaign harvest, including discarded olives, and downloads its reports." "Jetpack Compose / ViewModel"
-                nSubscription = component "Subscription UI" "Shows plans and entitlement; redeems a cooperative activation code with its consent; starts checkout." "Jetpack Compose / ViewModel"
-                nCheckout = component "Hosted Checkout Coordinator" "Obtains a backend-created checkout URL, opens the browser and refreshes the payment status on return." "Kotlin / Android Custom Tabs"
-                nWorkers = component "Background Workers" "Uploads pending samplings, settlements and field notes; checks critical alerts and the daily summary reminder; retries when connected." "Kotlin / WorkManager"
-                nNotifications = component "Notification Publisher" "Posts high-priority critical alert notifications that open the alert detail." "Kotlin / NotificationCompat"
-                nRepositories = component "Feature Repositories" "Provide account, plot, agronomy, alerts, assistant, logbook, harvest and subscription data; map DTOs and refresh authorised caches." "Kotlin / Coroutines / Flow"
-                nLocal = component "Local Data Access" "Encapsulates Room DAOs, transactions, account-scoped cache and durable pending records." "Kotlin / Room DAO"
-                nApiClient = component "Backend API Client" "Encapsulates REST calls, DTOs, file transfers, token refresh and typed transport errors." "Kotlin / Retrofit / OkHttp"
-                nSession = component "Session Manager" "Manages session state, account scope and protected token storage; supports token rotation and logout." "Kotlin / DataStore"
+                group "Navigation" {
+                    nNavigation = component "App Navigation" "Routes the producer by session and app links." "Navigation Compose" "Compact"
+                }
+                group "Screens" {
+                    nHomeUi = component "Home and Assistant UI" "Focused plot, alerts and the daily summary." "Compose / ViewModel" "Compact"
+                    nPlotsUi = component "Plots and Logbook UI" "Plot registration and field notes." "Compose / ViewModel" "Compact"
+                    nFieldUi = component "Field Work UI" "Sampling, thinning advice and alerts." "Compose / ViewModel" "Compact"
+                    nHarvestUi = component "Harvest Settlement UI" "Harvest settlement and dossiers." "Compose / ViewModel" "Compact"
+                    nAccountUi = component "Account and Subscription UI" "Account, plans and code redemption." "Compose / ViewModel" "Compact"
+                }
+                group "Use Cases" {
+                    nUseCases = component "Feature Use Cases" "One use case per feature action." "Kotlin / Hilt" "Compact"
+                }
+                group "Platform Adapters" {
+                    nMap = component "Plot Map Adapter" "Map rendering and polygon editing." "Mapbox SDK" "Compact"
+                    nCheckout = component "Hosted Checkout Coordinator" "Opens the payment checkout." "Custom Tabs" "Compact"
+                }
+                group "Data" {
+                    nRepositories = component "Feature Repositories" "Feature data and cache refresh." "Coroutines / Flow" "Compact"
+                    nLocal = component "Local Data Access" "Room DAOs and pending records." "Room" "Compact"
+                    nApiClient = component "Backend API Client" "REST calls and token refresh." "Retrofit / OkHttp" "Compact"
+                    nSession = component "Session Manager" "Session and protected tokens." "DataStore" "Compact"
+                }
+                group "Background Work" {
+                    nWorkers = component "Background Workers" "Uploads pending data; checks alerts." "WorkManager" "Compact"
+                    nNotifications = component "Notification Publisher" "Critical alert notifications." "NotificationCompat" "Compact"
+                }
             }
 
             cross = container "Cross-platform Application" "Cooperative technical manager-focused application. License and sponsorship codes, members, sectors, territorial risk, sector alerts, caliber ranges and intake projection." "Flutter, Dart" {
                 tags "MobileApp"
-                cNavigation = component "App Navigation" "Tab shell for Home, Risk, Intake and Members; full-screen routes over the tab bar; license gate before the workspace." "Dart / go_router"
-                cAccount = component "Account and Profile UI" "Sign-up, email verification, sign-in, password recovery, profile and password editing." "Flutter widgets / Cubit"
-                cLicense = component "License Activation UI" "Activates the cooperative license with the manager code and shows seats and hectares." "Flutter widgets / Cubit"
-                cHome = component "Home Dashboard UI" "Valley traffic light with an icon legend, suggested visits naming each member, and the license summary." "Flutter widgets / Cubit"
-                cMembers = component "Members and Codes UI" "Lists sponsored members and issues, shares and revokes activation codes, each shown whole on one line." "Flutter widgets / Cubit"
-                cRisk = component "Territorial Risk UI" "Map and list of sectors, sector detail by priority and the member plot dossier in read-only mode." "Flutter widgets / Cubit"
-                cSectors = component "Sector Management UI" "Lists the license's sectors and the plots pending confirmation; creates, renames and reviews sectors and assigns plots to them." "Flutter widgets / Cubit"
-                cAlerts = component "Sector Alerts UI" "Lists the agroclimatic alerts of the sectors and opens the affected plots." "Flutter widgets / Cubit"
-                cIntake = component "Intake Projection UI" "Projects the campaign intake with its confidence level, pending sampling and caliber breakdown." "Flutter widgets / Cubit"
-                cCaliber = component "Caliber Ranges UI" "Edits the plant's caliber ranges in fruits per kilo and shows which range conflicts." "Flutter widgets / Cubit"
-                cMap = component "Sector Map Adapter" "Encapsulates map rendering of sectors and plots and the manager's location." "Dart / mapbox_maps_flutter, geolocator"
-                cUseCases = component "Use Cases and Repositories" "Application use cases and repositories per feature; return typed results and failures to the view models." "Dart / get_it"
-                cSnapshots = component "Offline Snapshot Store" "Saves the license and the last copy of the cooperative views and serves them without connection." "Dart / Drift DAO"
-                cApiClient = component "Backend API Client" "Encapsulates REST calls, DTOs, PDF downloads, token refresh and typed transport errors." "Dart / http"
-                cSession = component "Session Manager" "Manages the session state and protected token storage; signs out on revocation." "Dart / flutter_secure_storage"
+                group "Navigation" {
+                    cNavigation = component "App Navigation" "Tabs and license gate." "go_router" "Compact"
+                }
+                group "Screens" {
+                    cHome = component "Home UI" "Valley traffic light and visits." "Flutter / Cubit" "Compact"
+                    cRisk = component "Territorial Risk UI" "Sectors, risk and sector alerts." "Flutter / Cubit" "Compact"
+                    cIntake = component "Intake UI" "Intake forecast and caliber ranges." "Flutter / Cubit" "Compact"
+                    cMembers = component "Members and Codes UI" "Members and activation codes." "Flutter / Cubit" "Compact"
+                    cAccount = component "Account and License UI" "Account and license activation." "Flutter / Cubit" "Compact"
+                }
+                group "Use Cases" {
+                    cUseCases = component "Feature Use Cases" "One use case per feature action." "Dart / get_it" "Compact"
+                }
+                group "Platform Adapters" {
+                    cMap = component "Sector Map Adapter" "Sector and plot maps." "Mapbox SDK" "Compact"
+                }
+                group "Data" {
+                    cRepositories = component "Feature Repositories" "Cooperative data and offline fallback." "Dart" "Compact"
+                    cSnapshots = component "Offline Snapshot Store" "Last copy of each view." "Drift" "Compact"
+                    cApiClient = component "Backend API Client" "REST calls and token refresh." "http" "Compact"
+                    cSession = component "Session Manager" "Session and protected tokens." "flutter_secure_storage" "Compact"
+                }
             }
 
             nativeDb = container "Android Local Database" "Caches plot data, assistant answers and daily summaries, and queues samples, settlements and field notes pending synchronisation." "SQLite, Room" {
@@ -128,72 +143,54 @@ workspace "Viora" "Software architecture for mitigating olive alternate bearing 
         api -> mail "Requests verification and recovery emails" "HTTPS / JSON"
 
         # Android Application components
-        producer -> nNavigation "Uses the producer destinations" "Touch"
-        nNavigation -> nHome "Opens Home"
-        nNavigation -> nAccount "Opens account and profile flows"
-        nNavigation -> nPlots "Opens plot flows"
-        nNavigation -> nSampling "Opens guided sampling"
-        nNavigation -> nAgronomy "Opens agronomy, calendar and advice"
-        nNavigation -> nAlerts "Opens alerts and notification targets"
-        nNavigation -> nAssistant "Opens the assistant and daily summary"
-        nNavigation -> nLogbook "Opens the logbook"
-        nNavigation -> nHarvest "Opens harvest settlement"
-        nNavigation -> nSubscription "Opens plans and code redemption"
-        nNavigation -> nSession "Observes session and account" "Kotlin Flow"
-        nPlots -> nMap "Renders plots and edits polygons"
-        nMap -> mapbox "Loads map resources" "HTTPS / Mapbox SDK"
-        nHome -> nRepositories "Reads the focused plot, phase, alerts and daily summary"
-        nAccount -> nRepositories "Authenticates and manages profiles"
-        nPlots -> nRepositories "Reads and updates plots"
-        nSampling -> nRepositories "Saves rounds locally; observes sync state"
-        nAgronomy -> nRepositories "Reads advice and calendar; submits execution and phase dates"
-        nAlerts -> nRepositories "Reads, snoozes and dismisses alerts"
-        nAssistant -> nRepositories "Reads the daily summary; asks questions"
-        nLogbook -> nRepositories "Saves field notes"
-        nHarvest -> nRepositories "Settles harvests; downloads reports"
-        nSubscription -> nRepositories "Reads plans; redeems codes"
-        nSubscription -> nCheckout "Starts hosted checkout"
-        nCheckout -> nRepositories "Creates checkout; rechecks status"
-        nCheckout -> payment "Opens hosted checkout in the browser" "HTTPS / Custom Tabs"
-        nWorkers -> nRepositories "Uploads pending records; checks alerts and summary"
-        nWorkers -> nNotifications "Publishes critical alerts"
-        nRepositories -> nLocal "Observes and refreshes account-scoped cache"
-        nRepositories -> nApiClient "Requests domain services"
-        nRepositories -> nWorkers "Schedules uploads after a local commit"
-        nRepositories -> nSession "Updates session after authentication; signs out"
-        nLocal -> nativeDb "Reads and writes local records" "Room / SQL"
-        nApiClient -> nSession "Reads scoped tokens; persists refreshed credentials"
-        nApiClient -> api "Calls the mobile REST interface" "HTTPS / JSON; JWT"
+        producer -> nNavigation "Uses the app" "Touch"
+        nNavigation -> nHomeUi "Opens"
+        nNavigation -> nPlotsUi "Opens"
+        nNavigation -> nFieldUi "Opens"
+        nNavigation -> nHarvestUi "Opens"
+        nNavigation -> nAccountUi "Opens"
+        nHomeUi -> nUseCases "Uses"
+        nPlotsUi -> nUseCases "Uses"
+        nFieldUi -> nUseCases "Uses"
+        nHarvestUi -> nUseCases "Uses"
+        nAccountUi -> nUseCases "Uses"
+        nPlotsUi -> nMap "Edits polygons"
+        nMap -> mapbox "Loads maps" "HTTPS / Mapbox SDK"
+        nAccountUi -> nCheckout "Starts checkout"
+        nCheckout -> nUseCases "Checks payment"
+        nCheckout -> payment "Opens checkout" "HTTPS / Custom Tabs"
+        nUseCases -> nRepositories "Reads and writes"
+        nUseCases -> nWorkers "Schedules"
+        nUseCases -> nSession "Updates session"
+        nWorkers -> nRepositories "Syncs pending data"
+        nWorkers -> nNotifications "Publishes alerts"
+        nRepositories -> nLocal "Caches"
+        nRepositories -> nApiClient "Requests"
+        nLocal -> nativeDb "Reads and writes" "Room / SQL"
+        nApiClient -> nSession "Reads tokens"
+        nApiClient -> api "Calls REST API" "HTTPS / JSON; JWT"
 
         # Cross-platform Application components
-        manager -> cNavigation "Uses the manager destinations" "Touch"
-        cNavigation -> cAccount "Opens account and profile flows"
-        cNavigation -> cLicense "Gates the workspace until the license is active"
-        cNavigation -> cHome "Opens Home"
-        cNavigation -> cRisk "Opens territorial risk"
-        cNavigation -> cAlerts "Opens sector alerts"
-        cNavigation -> cIntake "Opens the intake projection"
-        cNavigation -> cMembers "Opens members and codes"
-        cNavigation -> cSession "Observes session" "Dart Stream"
-        cIntake -> cCaliber "Opens caliber ranges"
-        cRisk -> cSectors "Opens sector management"
-        cRisk -> cMap "Renders sectors and plots"
-        cMap -> mapbox "Loads map resources" "HTTPS / Mapbox SDK"
-        cAccount -> cUseCases "Authenticates and manages the profile"
-        cLicense -> cUseCases "Activates the license"
-        cHome -> cUseCases "Reads risk, visits and license"
-        cMembers -> cUseCases "Reads members; issues and revokes codes"
-        cRisk -> cUseCases "Reads sectors, plots and dossiers"
-        cSectors -> cUseCases "Creates and renames sectors; assigns pending plots"
-        cAlerts -> cUseCases "Reads sector alerts"
-        cIntake -> cUseCases "Reads the intake projection"
-        cCaliber -> cUseCases "Reads and replaces caliber ranges"
-        cUseCases -> cApiClient "Requests cooperative services"
-        cUseCases -> cSnapshots "Saves and reads offline copies"
-        cUseCases -> cSession "Updates session after authentication; signs out"
-        cSnapshots -> crossDb "Reads and writes local copies" "Drift / SQL"
-        cApiClient -> cSession "Reads tokens; persists refreshed credentials"
-        cApiClient -> api "Calls the REST interface" "HTTPS / JSON; JWT"
+        manager -> cNavigation "Uses the app" "Touch"
+        cNavigation -> cHome "Opens"
+        cNavigation -> cRisk "Opens"
+        cNavigation -> cIntake "Opens"
+        cNavigation -> cMembers "Opens"
+        cNavigation -> cAccount "Opens"
+        cHome -> cUseCases "Uses"
+        cRisk -> cUseCases "Uses"
+        cIntake -> cUseCases "Uses"
+        cMembers -> cUseCases "Uses"
+        cAccount -> cUseCases "Uses"
+        cRisk -> cMap "Draws sectors"
+        cMap -> mapbox "Loads maps" "HTTPS / Mapbox SDK"
+        cUseCases -> cRepositories "Reads and writes"
+        cUseCases -> cSession "Updates session"
+        cRepositories -> cApiClient "Requests"
+        cRepositories -> cSnapshots "Saves offline copies"
+        cSnapshots -> crossDb "Reads and writes" "Drift / SQL"
+        cApiClient -> cSession "Reads tokens"
+        cApiClient -> api "Calls REST API" "HTTPS / JSON; JWT"
 
         # Backend API components
         nApiClient -> rest "Sends commands, queries and sync batches" "HTTPS / JSON; JWT"
@@ -323,15 +320,13 @@ workspace "Viora" "Software architecture for mitigating olive alternate bearing 
         }
         component native "VioraAndroidComponents" {
             title "Viora - Android Application Components"
-            description "Producer application: Compose screens, repositories, background workers and local persistence."
+            description "Producer application by layer: navigation, screens by feature area, use cases, platform adapters, data access and background work."
             include *
-            autoLayout tb 300 200
         }
         component cross "VioraCrossPlatformComponents" {
             title "Viora - Cross-platform Application Components"
-            description "Cooperative technical manager application: screens with Cubits, use cases, offline snapshots and the REST client."
+            description "Manager application by layer: navigation, screens by feature area, use cases, map adapter and data access."
             include *
-            autoLayout tb 300 200
         }
         deployment viora "Validation" "VioraDeployment" {
             title "Viora - Deployment (validation environment)"
@@ -353,11 +348,21 @@ workspace "Viora" "Software architecture for mitigating olive alternate bearing 
                 color #1463A5
                 stroke #1463A5
             }
+            element "Group" {
+                color #1463A5
+                stroke #1463A5
+                fontSize 28
+            }
             element "Component" {
                 shape Component
                 background #EFF6FC
                 color #1463A5
                 stroke #1463A5
+            }
+            element "Compact" {
+                width 340
+                height 190
+                fontSize 22
             }
             element "Database" {
                 shape Cylinder
