@@ -3798,39 +3798,55 @@ A continuación, se presentan las Historias Técnicas (\textit{Technical Stories
 
 ### Impact Mapping
 
-En esta sección se presenta el Impact Mapping del ecosistema Viora, el cual articula los objetivos estratégicos de negocio con las funcionalidades y requisitos de software a desarrollar. Mediante este mapa se conectan las metas de validación comercial, tracción del modelo SaaS y fidelización de convenios institucionales con los User Personas definidos (Teodoro Mamani como productor olivarero y Rubén Ticona como gestor técnico de cooperativa), identificando los impactos conductuales y los entregables de software necesarios para mitigar la vecería prolongada y brindar soporte agronómico y logístico en campo (ver \autoref{fig:im-1-2}, \autoref{fig:im-3-4} y \autoref{fig:im-5-6}).
+En esta sección se presenta el Impact Mapping del ecosistema Viora, el cual articula los objetivos estratégicos de negocio con las funcionalidades y requisitos de software a desarrollar. Mediante este mapa se conectan las metas de validación comercial, tracción del modelo SaaS y fidelización de convenios institucionales con los User Personas definidos (Teodoro Mamani como productor olivarero y Rubén Ticona como gestor técnico de cooperativa), identificando los impactos conductuales y los entregables de software necesarios para mitigar la vecería prolongada y brindar soporte agronómico y logístico en campo (una parte del mapa por figura, de la \autoref{fig:im-1} a la \autoref{fig:im-6}).
 
 \begin{figure}[H]
-\caption{Impact Mapping de Viora - Partes 1 y 2.} \label{fig:im-1-2}
+\caption{Impact Mapping de Viora - Parte 1 de 6.} \label{fig:im-1}
 \centering
-\includegraphics[width=0.48\textwidth,height=0.37\textheight,keepaspectratio]{report/assets/impact-mapping/im-1.png}\hfill
-\includegraphics[width=0.48\textwidth,height=0.37\textheight,keepaspectratio]{report/assets/impact-mapping/im-2.png}
+\includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{report/assets/impact-mapping/im-1.png}
 \caption*{\textit{Nota.} Elaboración propia.}
 \end{figure}
 
 \begin{figure}[H]
-\caption{Impact Mapping de Viora - Partes 3 y 4.} \label{fig:im-3-4}
+\caption{Impact Mapping de Viora - Parte 2 de 6.} \label{fig:im-2}
 \centering
-\includegraphics[width=0.48\textwidth,height=0.37\textheight,keepaspectratio]{report/assets/impact-mapping/im-3.png}\hfill
-\includegraphics[width=0.48\textwidth,height=0.37\textheight,keepaspectratio]{report/assets/impact-mapping/im-4.png}
+\includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{report/assets/impact-mapping/im-2.png}
 \caption*{\textit{Nota.} Elaboración propia.}
 \end{figure}
 
 \begin{figure}[H]
-\caption{Impact Mapping de Viora - Partes 5 y 6.} \label{fig:im-5-6}
+\caption{Impact Mapping de Viora - Parte 3 de 6.} \label{fig:im-3}
 \centering
-\includegraphics[width=0.48\textwidth,height=0.37\textheight,keepaspectratio]{report/assets/impact-mapping/im-5.png}\hfill
-\includegraphics[width=0.48\textwidth,height=0.37\textheight,keepaspectratio]{report/assets/impact-mapping/im-6.png}
+\includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{report/assets/impact-mapping/im-3.png}
+\caption*{\textit{Nota.} Elaboración propia.}
+\end{figure}
+
+\begin{figure}[H]
+\caption{Impact Mapping de Viora - Parte 4 de 6.} \label{fig:im-4}
+\centering
+\includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{report/assets/impact-mapping/im-4.png}
+\caption*{\textit{Nota.} Elaboración propia.}
+\end{figure}
+
+\begin{figure}[H]
+\caption{Impact Mapping de Viora - Parte 5 de 6.} \label{fig:im-5}
+\centering
+\includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{report/assets/impact-mapping/im-5.png}
+\caption*{\textit{Nota.} Elaboración propia.}
+\end{figure}
+
+\begin{figure}[H]
+\caption{Impact Mapping de Viora - Parte 6 de 6.} \label{fig:im-6}
+\centering
+\includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{report/assets/impact-mapping/im-6.png}
 \caption*{\textit{Nota.} Elaboración propia.}
 \end{figure}
 
 ### Product Backlog
 
-El Product Backlog de Viora consolida y prioriza los 167 ítems de trabajo del sistema (55 Historias de Usuario, 108 Technical Stories y 4 Spike Stories) estructurados rigurosamente bajo el criterio de valor para el negocio y mitigación temprana de riesgo técnico. La iteración inicial (Sprint 1) concentra el despliegue íntegro de la Landing Page para asegurar la captación comercial y la credibilidad agronómica (US33 a US41), los spikes críticos de campo (SPK01 sobre el modelo dinámico de Erez y SPK02 sobre persistencia offline-first con SQLite), la arquitectura base del backend bajo RFC 7807 y convenciones JPA (TS31 a TS34), la suite completa de servicios RESTful iniciales del backend (TS11 a TS27, TS39, TS40, TS42, TS43 y TS44 a TS55) que respaldan operativamente las funcionalidades nucleares del productor, y las Historias de Usuario móviles clave priorizadas según la asignación de responsabilidades del equipo de desarrollo. Siguiendo las buenas prácticas ágiles, las historias de pasarela de pagos digitales y los servicios de gestión corporativa de cooperativas se abordan en el Sprint 2 (junto con el spike de Mercado Pago Checkout Pro con SPK03, TS06 a TS10 y US06 a US08). Asimismo, el Sprint 2 culmina con la implementación integral de la seguridad e IAM (US01 a US05, US43, TS01 a TS05 y TS35 a TS38), la internacionalización (US42), los cuadros de mando avanzados de supervisión agronómica y patrocinio corporativo para el gestor técnico (US44 a US49, TS41 y TS56 a TS65), el semáforo reactivo (US31), la proyección agregada sustentada de acopio (US32) y la exportación documental de expedientes técnicos provisionales y definitivos en formato PDF (TS63, US30), junto con la asistencia agronómica basada en los datos del productor (SPK04, US50 a US54 y TS66 a TS71) y los servicios complementarios de cuenta, suscripción, consentimiento, sectores, notas de campo, expedientes y aclareo (TS72 a TS107). Finalmente, el Sprint 3 se reserva para la incorporación de las mejoras señaladas por los usuarios en las entrevistas de validación, entre ellas la configuración de rangos de calibre de la cooperativa (US55 y TS108).
+El Product Backlog de Viora consolida y prioriza los 167 ítems de trabajo del sistema (55 Historias de Usuario, 108 Technical Stories y 4 Spike Stories) estructurados rigurosamente bajo el criterio de valor para el negocio y mitigación temprana de riesgo técnico. La iteración inicial (Sprint 1) concentra el despliegue íntegro de la Landing Page para asegurar la captación comercial y la credibilidad agronómica (US33 a US41), los spikes críticos de campo (SPK01 sobre el modelo dinámico de Erez y SPK02 sobre persistencia offline-first con SQLite), la arquitectura base del backend bajo RFC 7807 y convenciones JPA (TS31 a TS34), la suite completa de servicios RESTful iniciales del backend (TS11 a TS27, TS39, TS40, TS42, TS43 y TS44 a TS55) que respaldan operativamente las funcionalidades nucleares del productor, y las Historias de Usuario móviles clave priorizadas según la asignación de responsabilidades del equipo de desarrollo. Siguiendo las buenas prácticas ágiles, las historias de pasarela de pagos digitales y los servicios de gestión corporativa de cooperativas se abordan en el Sprint 2 (junto con el spike de Mercado Pago Checkout Pro con SPK03, TS06 a TS10 y US06 a US08). Asimismo, el Sprint 2 culmina con la implementación integral de la seguridad e IAM (US01 a US05, US43, TS01 a TS05 y TS35 a TS38), la internacionalización (US42), los cuadros de mando avanzados de supervisión agronómica y patrocinio corporativo para el gestor técnico (US44 a US49, TS41 y TS56 a TS65), el semáforo reactivo (US31), la proyección agregada sustentada de acopio (US32) y la exportación documental de expedientes técnicos provisionales y definitivos en formato PDF (TS63, US30), junto con la asistencia agronómica basada en los datos del productor (SPK04, US50 a US54 y TS66 a TS71) y los servicios complementarios de cuenta, suscripción, consentimiento, sectores, notas de campo, expedientes y aclareo (TS72 a TS107). Finalmente, el Sprint 3 se reserva para la incorporación de las mejoras señaladas por los usuarios en las entrevistas de validación. En la columna Sprint, cada ítem figura en el sprint en que se entregó por primera vez, por lo que al Sprint 3 solo se asignan sus dos incorporaciones nuevas: la configuración de rangos de calibre de la cooperativa (US55, 3 Story Points, y TS108, 2 Story Points). Los otros 17 ítems de su Sprint Backlog (68 Story Points) se retomaron de los Sprints 1 y 2 para ajustar sus escenarios a partir de las evaluaciones heurísticas: US09, US18, US20, US24, US27, US29, TS24, TS39 y TS55 del Sprint 1, y US12, US31, US32, US45, US54, TS29, TS30 y TS60 del Sprint 2. Para la planificación del Sprint 3 se conservó la estimación original de este Product Backlog, de modo que los 19 ítems suman 73 Story Points.
 
 A continuación, en la \autoref{tab:product-backlog} se presenta la matriz integral del Product Backlog del sistema Viora, detallando el orden de ejecución, identificador, denominación técnica, estimación de esfuerzo en puntos de historia (*Story Points*) y la asignación a su respectivo ciclo de iteración (*Sprint*).
-
-\setcounter{table}{8}
 
 \begin{center}
 \small

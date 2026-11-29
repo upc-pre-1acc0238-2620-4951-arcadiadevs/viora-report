@@ -4,6 +4,8 @@ toc: false
 toc-depth: 4
 number-sections: true
 citeproc: true
+filters:
+  - pandoc/filters/toc-anchors.lua
 template: pandoc/templates/eisvogel.tex
 pdf-engine: xelatex
 
@@ -28,6 +30,17 @@ variables:
     \usepackage{longtable}
     \AtBeginDocument{\setlength{\parindent}{0.5in}}
     \AtBeginDocument{\renewcommand{\tablename}{Tabla}}
+    % longtable steps the table counter even without a caption (story cards,
+    % notes); give the number back when no numbered caption was written.
+    \usepackage{etoolbox}
+    \newif\ifvioraLTcaptioned
+    \AtBeginEnvironment{longtable}{\global\vioraLTcaptionedfalse}
+    \def\vioraLTnone{none}
+    \AtEndEnvironment{longtable}{\ifvioraLTcaptioned\else\ifx\LTcaptype\vioraLTnone\else\addtocounter{table}{-1}\fi\fi}
+    \makeatletter
+    \AtBeginDocument{\let\vioraLTmakecaption\LT@makecaption
+      \def\LT@makecaption#1#2#3{\vioraLTmakecaption#1{#2}{\ifx#1\@firstofone\global\vioraLTcaptionedtrue\fi#3}}}
+    \makeatother
 
 bibliography:
   - report/bibliography/references.bib
