@@ -141,7 +141,7 @@ En esta sección se presentan las fichas individuales de las seis entrevistas re
 \hline 
 \multicolumn{4}{l}{\textbf{Entrevista \#2} \hfill \textbf{Detalles}} \\ 
 \hline 
-\textbf{Nombre} & Cristóbal Barrientos Carrillo & \textbf{Edad} & 51 \\ 
+\textbf{Nombre} & Cristóbal Benito Barrientos Carpio & \textbf{Edad} & 51 \\ 
 \textbf{Distrito} & \multicolumn{3}{p{\dimexpr 0.85\textwidth-2\tabcolsep\relax}}{Valle de Yauca, Arequipa / Chorrillos, Lima} \\ 
 \textbf{Ocupación} & \multicolumn{3}{p{\dimexpr 0.85\textwidth-2\tabcolsep\relax}}{Productor Olivarero} \\ 
 \textbf{Inicio} & \multicolumn{3}{p{\dimexpr 0.85\textwidth-2\tabcolsep\relax}}{06:00 - 11:17} \\ 

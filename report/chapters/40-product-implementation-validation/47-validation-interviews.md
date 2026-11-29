@@ -135,7 +135,7 @@ Durante cada sesión, el participante opera la aplicación instalada en un telé
 
 \noindent \textbf{9. Preguntas de cierre y evaluación de valor}
 
-*   En una escala del 1 al 5, ¿qué tan útil considera la aplicación móvil Android para la gestión cotidiana de su olivar y la toma de decisiones agronómicas?
+*   \enlargethispage{3\baselineskip}En una escala del 1 al 5, ¿qué tan útil considera la aplicación móvil Android para la gestión cotidiana de su olivar y la toma de decisiones agronómicas?
 *   ¿Considera que la aplicación móvil le permitiría tomar decisiones de aclareo y manejo con mayor rapidez y precisión que su método tradicional de cálculo?
 *   Considerando que la aplicación le brinda asistencia técnica personalizada y directa en la palma de su mano, ¿considera justificada la suscripción mensual de S/ 55 por hectárea?
 *   ¿Qué función o aspecto de la aplicación Android agregaría, modificaría o eliminaría para que se ajuste mejor a su jornada diaria de trabajo en el campo?
@@ -233,7 +233,7 @@ En esta sección se presenta el registro individual de las sesiones de validaci�
 \textbf{Timing} & \multicolumn{3}{p{\dimexpr 0.85\textwidth-2\tabcolsep\relax}}{00:05 - 05:07} \\ 
 \textbf{Enlace} & \multicolumn{3}{p{\dimexpr 0.85\textwidth-2\tabcolsep\relax}}{\url{https://tinyurl.com/validation-interviews-tb2}} \\ 
 \hline 
-\multicolumn{4}{p{\dimexpr\textwidth-2\tabcolsep\relax}}{\textbf{Resumen de la sesión:} Productor con 10 años en el olivar de Yauca, a cargo de 2 hectáreas propias y acopio local. Al revisar el portal web, comprendió de inmediato que la herramienta previene las pérdidas por falta de floración y frío invernal insuficiente. Validó que la vecería afecta con igual severidad a Tacna y Yauca, con mermas de hasta 90\% en campañas anómalas. Calificó los módulos de frío y balance de carga como claros y orientados a proteger la cosecha. Respecto al Plan Productor, consideró accesible la tarifa, aunque consultó si el costo incluye IGV y facturación con RUC para gastos contables. Otorgó una calificación de 4/5 a la plataforma, señalando que la adopción tecnológica requiere comprobación en campo. Afirmó que su disposición de pago se afianzará al observar resultados o recibir recomendaciones de colegas, sugiriendo incorporar testimonios reales de agricultores para generar mayor confianza.} \\ 
+\multicolumn{4}{p{\dimexpr\textwidth-2\tabcolsep\relax}}{\textbf{Resumen de la sesión:} Productor con 10 años en el olivar de Yauca, a cargo de 1 hectárea propia y acopio local. Al revisar el portal web, comprendió de inmediato que la herramienta previene las pérdidas por falta de floración y frío invernal insuficiente. Validó que la vecería afecta con igual severidad a Tacna y Yauca, con mermas de hasta 90\% en campañas anómalas. Calificó los módulos de frío y balance de carga como claros y orientados a proteger la cosecha. Respecto al Plan Productor, consideró accesible la tarifa, aunque consultó si el costo incluye IGV y facturación con RUC para gastos contables. Otorgó una calificación de 4/5 a la plataforma, señalando que la adopción tecnológica requiere comprobación en campo. Afirmó que su disposición de pago se afianzará al observar resultados o recibir recomendaciones de colegas, sugiriendo incorporar testimonios reales de agricultores para generar mayor confianza.} \\ 
 \multicolumn{4}{c}{\vspace{0.05cm}\includegraphics[width=0.28\textwidth,height=4.2cm,keepaspectratio]{report/assets/interviews/validation/interview-val-cristobal.png}\vspace{0.05cm}} \\ 
 \hline 
 \end{tabular}

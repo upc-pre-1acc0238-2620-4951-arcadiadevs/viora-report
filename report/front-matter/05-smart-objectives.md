@@ -42,7 +42,7 @@ A continuación, se presentan los planes de desarrollo profesional continuo de c
 
 \noindent \textbf{Paredes Maza, Victor Juan de Dios (U202416274)}
 
-\noindent {Objetivo SMART 1: Liderazgo y Gestión de Proyectos Tecnológicos (PMP)}
+\noindent {Objetivo SMART 1: Liderazgo y Gestión de Proyectos Tecnológicos (CAPM)}
 
 * **Específico (S):** Obtener la certificación *Certified Associate in Project Management (CAPM)* otorgada por el *Project Management Institute (PMI)* para consolidar competencias en dirección de proyectos de software.
 * **Medible (M):** Completar las 23 horas de educación en gestión de proyectos exigidas y obtener la credencial CAPM logrando una valoración de desempeño en nivel *Target* o superior en todas las áreas de conocimiento evaluadas por el PMI.

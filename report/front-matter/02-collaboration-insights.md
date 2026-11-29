@@ -4,7 +4,7 @@
 
 \vspace{0.15cm}
 
-- **Organizacion de GitHub** upc-pre-1acc0238-2620-4951-arcadiadevs:
+- **Organización de GitHub** upc-pre-1acc0238-2620-4951-arcadiadevs:
 
   [https://github.com/upc-pre-1acc0238-2620-4951-arcadiadevs](https://github.com/upc-pre-1acc0238-2620-4951-arcadiadevs)
 
@@ -52,4 +52,3 @@ A continuación, se presentan las métricas de contribución y actividad del equ
 
 \clearpage
 
-\setcounter{figure}{0}
