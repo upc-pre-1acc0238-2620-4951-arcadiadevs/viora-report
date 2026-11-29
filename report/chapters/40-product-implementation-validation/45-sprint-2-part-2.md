@@ -678,7 +678,7 @@ En la consola de Firebase App Distribution, la aplicación Viora Gestor registra
 \caption*{\textit{Nota.} Captura de la consola de Firebase App Distribution. Elaboración propia.}
 \end{figure}
 
-Desde el dispositivo de un verificador, la aplicación del gestor técnico (paquete `pe.edu.upc.viora.gestor`) aparece en Firebase App Tester con la versión más reciente disponible para su descarga (\autoref{fig:deploy-flutter-s2}).
+Desde el dispositivo de un verificador, la aplicación del gestor técnico (paquete \mbox{\texttt{pe.edu.upc.viora.gestor}}) aparece en Firebase App Tester con la versión más reciente disponible para su descarga (\autoref{fig:deploy-flutter-s2}).
 
 \begin{figure}[H]
 \caption{Aplicación del gestor técnico disponible en Firebase App Distribution.} \label{fig:deploy-flutter-s2}

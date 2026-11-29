@@ -69,7 +69,7 @@ En esta sección se consolida la evidencia audiovisual de las entrevistas a prof
 
 \vspace{0.2cm}
 
-En esta sección se presenta la evidencia audiovisual consolidada de las entrevistas de validación de la entrega AV2. El video reúne las cuatro sesiones con la Landing Page y, a continuación, las dos sesiones con la aplicación móvil productor, distribuida mediante Firebase App Distribution. Cada sesión se identifica con el nombre del entrevistado, su segmento y la fecha.
+En esta sección se presenta la evidencia audiovisual consolidada de las entrevistas de validación de la entrega TB2. El video reúne ocho sesiones: las cuatro sesiones con la Landing Page, las dos sesiones con la aplicación móvil del productor y las dos sesiones con la aplicación móvil del gestor técnico, ambas distribuidas mediante Firebase App Distribution. Cada sesión se identifica con el nombre del entrevistado, su segmento y la fecha.
 
 \vspace{0.3cm}
 

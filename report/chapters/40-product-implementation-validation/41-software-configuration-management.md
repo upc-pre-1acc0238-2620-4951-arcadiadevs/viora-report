@@ -262,7 +262,7 @@ Para la aplicación multiplataforma en `viora-mobile-flutter`, el equipo aplica 
 
 Para garantizar que los productos digitales que integran el ecosistema Viora se publiquen y operen de forma reproducible, resiliente y continua, ArcadiaDevs ha diseñado una infraestructura de despliegue moderna basada en el paradigma de Entrega Continua y en los principios de paridad entre desarrollo y producción. 
 
-La estrategia de despliegue desacopla la arquitectura en cuatro componentes de alojamiento especializados: red de distribución de borde en Vercel para la Landing Page, entorno de ejecución gestionado en Render para los servicios web de backend y el simulador de telemetría, base de datos relacional administrada en Filess.io para la persistencia transaccional, y distribución privada de binarios mediante Firebase App Distribution para las aplicaciones móviles (Android nativo y Flutter). La orquestación de compilación, firma y publicación se automatiza a través de pipelines de integración continua en GitHub Actions, minimizando la intervención manual y garantizando la trazabilidad entre el código fuente auditado en Git y los artefactos desplegados en la nube.
+La estrategia de despliegue desacopla la arquitectura en cuatro componentes de alojamiento especializados: red de distribución de borde en Vercel para la Landing Page, entorno de ejecución gestionado en Render para los servicios web de backend, que incluyen el simulador de telemetría, base de datos relacional administrada en Filess.io para la persistencia transaccional, y distribución privada de binarios mediante Firebase App Distribution para las aplicaciones móviles (Android nativo y Flutter). La orquestación de compilación, firma y publicación se automatiza a través de pipelines de integración continua en GitHub Actions, minimizando la intervención manual y garantizando la trazabilidad entre el código fuente auditado en Git y los artefactos desplegados en la nube.
 
 #### Arquitectura de despliegue de la solución (C4 Model Nivel 4)
 &nbsp;
@@ -272,7 +272,7 @@ La topología de infraestructura física y lógica de Viora se modela mediante e
 En la \autoref{fig:c4-deployment-ch4} se expone la arquitectura global de despliegue del sistema Viora (panel a), complementada por la clave técnica de notación de C4 Model (panel b).
 
 \begin{figure}[H]
-\caption{C4 Model - Nivel 4: Topología de Despliegue y Leyenda de Notación.} \label{fig:c4-deployment-ch4}
+\caption{C4 Model, nivel 4: topología de despliegue y leyenda de notación.} \label{fig:c4-deployment-ch4}
 \centering
 \begin{minipage}[b]{0.64\textwidth}
 \centering
@@ -291,11 +291,12 @@ En la \autoref{fig:c4-deployment-ch4} se expone la arquitectura global de despli
 A partir de la arquitectura ilustrada en la \autoref{fig:c4-deployment-ch4}, se identifican los siguientes nodos de ejecución y roles operativos:
 
 * **Nodo Vercel Edge Network:** Infraestructura distribuida globalmente que aloja la Landing Page como un sitio web estático optimizado. Gestiona la entrega de contenidos a través de servidores de borde (*Edge servers*) con terminación TLS automática, enrutamiento seguro y compresión de recursos estáticos.
-* **Nodo Render Cloud Platform:** Entorno PaaS administrado que aloja la API RESTful de backend en su runtime nativo de Java 21, así como el servicio complementario Telemetry Simulator ejecutándose como proceso en segundo plano (*Background Worker*) independiente.
+* **Nodo Render Cloud Platform:** Entorno PaaS administrado que aloja la API RESTful de backend como servicio web con Docker sobre Java 21, actualizado automáticamente desde la rama `main`. El simulador de los nodos virtuales de telemetría y las tareas programadas (alertas agroclimáticas, alertas de sector y resumen diario del asistente) se ejecutan dentro del mismo servicio.
 * **Nodo Filess.io Managed Cloud:** Servicio DBaaS de base de datos relacional PostgreSQL 15.6 de alta disponibilidad, accesible exclusivamente mediante conexiones cifradas SSL/TLS para salvaguardar la persistencia de datos del negocio.
-* **Nodo Google Firebase App Distribution:** Plataforma de distribución continua que gestiona el versionamiento, control de acceso y entrega inalámbrica (*Over-the-Air*) de los paquetes de aplicación compilados (APK) para Android.
-* **Nodo Dispositivo Móvil Android de Prueba:** Hardware físico de prueba en el que se ejecuta la aplicación móvil nativa dentro del sandbox de Android OS, integrando persistencia local desconectada mediante Room SQLite.
-* **Servicios SaaS Externos:** Nodos de terceros integrados a través de contratos seguros HTTPS: Mapbox (servicios de cartografía satelital y delimitación geoespacial de parcelas), Open-Meteo (suministro de datos agroclimáticos y pronóstico en tiempo real), Brevo (envío de notificaciones transaccionales y correos electrónicos), y Mercado Pago Sandbox (procesamiento transaccional de pagos mediante webhooks firmados).
+* **Nodo Google Firebase App Distribution:** Plataforma de distribución continua que gestiona el versionamiento, control de acceso y entrega inalámbrica (*Over-the-Air*) de los paquetes de aplicación compilados (APK) de la aplicación del productor y de la del gestor técnico, con registros y vínculos de invitación separados.
+* **Nodo dispositivo Android del productor:** Hardware físico de prueba en el que se ejecuta la aplicación nativa del productor dentro del sandbox de Android OS, con persistencia local sin conexión mediante Room sobre SQLite.
+* **Nodo dispositivo Android del gestor técnico:** Hardware físico de prueba en el que se ejecuta la aplicación multiplataforma del gestor sobre el motor Flutter, con su copia local sin conexión mediante Drift sobre SQLite.
+* **Servicios SaaS Externos:** Nodos de terceros integrados a través de contratos seguros HTTPS: Mapbox (servicios de cartografía satelital y delimitación geoespacial de parcelas), Open-Meteo (suministro de datos agroclimáticos y pronóstico en tiempo real), Brevo (envío de correos transaccionales de verificación y recuperación), Groq (modelo de lenguaje, mediante su API compatible con OpenAI, que reformula las respuestas del asistente de campo) y Mercado Pago Sandbox (procesamiento transaccional de pagos mediante webhooks firmados).
 
 #### Despliegue de la aplicación web de presentación (Landing Page)
 &nbsp;
@@ -333,7 +334,7 @@ Se aprovecha el entorno de ejecución nativo de Java ofrecido por Render, lo que
   * `SPRING_DATASOURCE_URL`: cadena de conexión JDBC con protocolo SSL forzado apuntando a Filess.io (`jdbc:postgresql://<host>:<port>/<database>?sslmode=require`).
   * `SPRING_DATASOURCE_USERNAME` y `SPRING_DATASOURCE_PASSWORD`: credenciales seguras de acceso a la base de datos remota.
   * `SECURITY_JWT_SECRET_KEY`: clave criptográfica privada para la firma y validación de tokens de sesión JWT.
-  * Claves de integración de proveedores externos (Mapbox, Open-Meteo, Brevo y Mercado Pago).
+  * Claves de integración de proveedores externos (Mapbox, Open-Meteo, Brevo, Groq y Mercado Pago).
 
 \noindent \textbf{Persistencia y sincronización del esquema en Filess.io:}
 
@@ -345,9 +346,9 @@ spring.jpa.hibernate.ddl-auto=update
 
 Bajo esta modalidad, cada vez que el servicio web de Spring Boot se inicializa en Render, el motor JPA analiza las clases anotadas con `@Entity` en los agregados de dominio y actualiza de manera incremental el esquema relacional en Filess.io (creando tablas nuevas, alterando tipos de datos y agregando claves foráneas o índices), preservando en todo momento la integridad de los datos previamente almacenados.
 
-\noindent \textbf{Despliegue del IoT Telemetry Simulator:}
+\noindent \textbf{Simulador de telemetría IoT:}
 
-El componente `viora-telemetry-simulator` se despliega como un servicio en segundo plano (*Background Worker*) independiente en Render. Este servicio autónomo ejecuta un ciclo programado en Java que genera lecturas sintéticas consistentes de sensores agronómicos (temperatura ambiental, humedad relativa y tensión hídrica de suelo) y las envía periódicamente mediante peticiones HTTP POST con encabezados de autenticación hacia la API RESTful de `viora-platform`.
+El simulador de los nodos virtuales de parcela se ejecuta dentro del propio servicio `viora-platform`, como una tarea programada del contexto de telemetría. Genera lecturas sintéticas etiquetadas de clima y suelo para cada nodo virtual registrado y las guarda junto con su procedencia, por lo que no requiere un servicio aparte en Render.
 
 \noindent \textbf{Punto de acceso en producción de la API:}
 
@@ -359,7 +360,7 @@ El componente `viora-telemetry-simulator` se despliega como un servicio en segun
 
 La solución móvil de Viora comprende tanto el cliente móvil nativo custodiado en `viora-mobile-android` (Kotlin, Jetpack Compose y Android SDK 37) como el cliente móvil multiplataforma en `viora-mobile-flutter` (Dart y motor Flutter). Para posibilitar la evaluación del software en dispositivos físicos de prueba conforme a los requisitos del curso y a la topología modelada en la \autoref{fig:c4-deployment-ch4}, el equipo utiliza Firebase App Distribution como canal corporativo centralizado de distribución continua.
 
-\noindent \textbf{Selección técnica de la variante de compilación (*Build Variant*):}
+\noindent \textbf{Selección técnica de la variante de compilación (\textit{Build Variant}):}
 
 Para la distribución a través de Firebase se selecciona la variante `release` (`app-release.apk`). A diferencia de la variante `debug` (que se compila con la depuración activa, apunta por defecto al backend local del emulador y admite tráfico en texto plano solo hacia `10.0.2.2` y `localhost`), la variante `release`:
 
@@ -373,7 +374,7 @@ Para la distribución a través de Firebase se selecciona la variante `release` 
 
 El `versionName` de la aplicación sigue el versionamiento semántico y coincide con la etiqueta de la *release* de GitFlow (`1.0.0`, `1.0.1`, etc., sin el prefijo «v»), mientras que el `versionCode` aumenta en uno con cada versión distribuida (10 para la 1.0.0 y 11 para la 1.0.1), porque Android solo acepta como actualización un paquete con un código mayor al instalado.
 
-\noindent \textbf{Gestión de firma criptográfica (*Signing Config*):}
+\noindent \textbf{Gestión de firma criptográfica (\textit{Signing Config}):}
 
 La compilación `release` se firma digitalmente con un almacén de claves PKCS12 (`viora-release.jks`) generado con `keytool` (RSA de 4096 bits, validez de 10 000 días, alias `viora`). El almacén se conserva fuera del repositorio, y el archivo `keystore.properties`, que guarda su ruta y credenciales en cada estación de trabajo, está excluido del control de versiones mediante `.gitignore`. El script `app/build.gradle.kts` toma la configuración de firma de `keystore.properties` o, en el pipeline, de variables de entorno; si no encuentra ninguna, la compilación `release` queda sin firmar en lugar de fallar, de modo que el resto del equipo puede compilar sin la clave. Conservar siempre la misma clave es indispensable: Android solo instala una versión nueva sobre la anterior si ambas llevan la misma firma.
 
@@ -385,7 +386,9 @@ Para el pipeline, el almacén de claves se codifica en Base64 y se guarda, junto
 * `ANDROID_STORE_PASSWORD`: contraseña del almacén de claves.
 * `FIREBASE_SERVICE_ACCOUNT_KEY`: clave JSON de la cuenta de servicio de Google Cloud con el rol *Firebase App Distribution Admin*.
 * `VIORA_MAPBOX_PUBLIC_TOKEN`: token público de Mapbox, que el mapa necesita en tiempo de compilación.
-* Variable `FIREBASE_APP_ID`: identificador de la aplicación en Firebase (`1:1085458528165:android:956ca686ddeaa2f2b95a4c`); al no ser un dato sensible se guarda como variable y no como secreto.
+* Variable `FIREBASE_APP_ID`: identificador de la aplicación en Firebase; al no ser un dato sensible se guarda como variable y no como secreto. Su valor es el siguiente:
+
+  `1:1085458528165:android:956ca686ddeaa2f2b95a4c`
 
 \noindent \textbf{Pipeline automatizado de distribución en GitHub Actions:}
 
@@ -398,7 +401,11 @@ El despliegue hacia Firebase App Distribution se ejecuta mediante el flujo `.git
 5. **Compilación y firma:** ejecuta `./gradlew :app:assembleRelease`; Gradle alinea y firma el APK con la configuración alimentada por los secretos y le inyecta el token público de Mapbox, por lo que no se requieren pasos manuales de `zipalign` ni `apksigner`.
 6. **Verificación de la firma:** valida el APK con `apksigner verify --print-certs`.
 7. **Conservación del artefacto:** guarda el `app-release.apk` como artefacto de la ejecución durante 30 días.
-8. **Carga y publicación en Firebase:** utiliza la herramienta oficial `firebase-tools` (`appdistribution:distribute`), autenticada con la cuenta de servicio (`FIREBASE_SERVICE_ACCOUNT_KEY`), para publicar el APK en el grupo `arcadiadevs-internal` con las notas de versión (las indicadas manualmente o el mensaje del último *commit*).
+8. **Carga y publicación en Firebase:** utiliza la herramienta oficial `firebase-tools`, autenticada con la cuenta de servicio (`FIREBASE_SERVICE_ACCOUNT_KEY`), y ejecuta el siguiente comando:
+
+   `appdistribution:distribute`
+
+   Con él publica el APK en el grupo `arcadiadevs-internal` con las notas de versión (las indicadas manualmente o el mensaje del último *commit*).
 9. **Limpieza:** elimina del ejecutor el keystore y la clave de la cuenta de servicio, incluso si algún paso anterior falla.
 
 \noindent \textbf{Distribución del cliente multiplataforma Flutter:}

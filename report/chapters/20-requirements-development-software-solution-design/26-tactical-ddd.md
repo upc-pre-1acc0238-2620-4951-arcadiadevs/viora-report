@@ -214,9 +214,9 @@ En la \autoref{tab:tactical-6} se detallan los endpoints RESTful expuestos por l
 \texttt{PUT} & \nolinkurl{/api/v1/auth/password-reset-tokens/{token}} & \texttt{ResetPassword} \texttt{Request} & \texttt{204 No Content} & Restablecimiento de contraseña con token efímero. \\
 \texttt{GET} & \nolinkurl{/api/v1/auth/password-reset-tokens/{token}} & N/A & \texttt{204 No Content} & Comprobación de vigencia del enlace sin consumirlo. \\
 \texttt{POST} & \nolinkurl{/api/v1/auth/sign-out} & \texttt{SignOutRequest} & \texttt{204 No Content} & Cierre de sesión con revocación del token de refresco. \\
-\texttt{POST} & \nolinkurl{/api/v1/auth/account-deletions} & \texttt{DeleteAccountRequest} & \texttt{204 No Content} & Eliminación definitiva de la cuenta con confirmación de contraseña. \\
-\texttt{POST} & \nolinkurl{/api/v1/auth/email-verifications} & \texttt{VerifyEmailRequest} & Sesión del usuario (200 OK) & Activación de la cuenta con el código enviado al correo. \\
-\texttt{POST} & \nolinkurl{/api/v1/auth/email-verification-codes} & \texttt{ResendVerificationCodeRequest} & \texttt{202 Accepted} & Reenvío del código de verificación sin revelar si el correo existe. \\
+\texttt{POST} & \nolinkurl{/api/v1/auth/account-deletions} & \texttt{DeleteAccount} \texttt{Request} & \texttt{204 No Content} & Eliminación definitiva de la cuenta con confirmación de contraseña. \\
+\texttt{POST} & \nolinkurl{/api/v1/auth/email-verifications} & \texttt{VerifyEmail} \texttt{Request} & Sesión del usuario (200 OK) & Activación de la cuenta con el código enviado al correo. \\
+\texttt{POST} & \nolinkurl{/api/v1/auth/email-verification-codes} & \texttt{Resend} \texttt{Verification} \texttt{CodeRequest} & \texttt{202 Accepted} & Reenvío del código de verificación sin revelar si el correo existe. \\
 \end{longtable}
 \endgroup
 
@@ -402,14 +402,14 @@ CREATE INDEX idx_user_accounts_reset_token
 ##### Descomposición de componentes por capa
 &nbsp;
 
-En la \autoref{tab:tactical-11} se esquematiza la distribución arquitectónica de componentes internos y tecnologías empleadas por cada nivel conceptual:
+En la \autoref{tab:tactical-11} se esquematiza la distribución de los componentes internos y las tecnologías empleadas en cada capa:
 
 
 \begingroup
 \small
 \renewcommand{\arraystretch}{1.08}
 \linespread{1.0}\selectfont
-\begin{longtable}{p{0.11\textwidth} p{0.24\textwidth} p{0.44\textwidth} p{0.10\textwidth}}
+\begin{longtable}{p{0.11\textwidth} p{0.30\textwidth} p{0.38\textwidth} p{0.10\textwidth}}
 \caption{Descomposición de componentes arquitectónicos por capa en Identity and Access Management (IAM).} \label{tab:tactical-11} \\
 \hline
 \textbf{Architectural Layer} & \textbf{Main Component(s)} & \textbf{Architectural Responsibility} & \textbf{Key Technologies} \\
@@ -424,32 +424,31 @@ En la \autoref{tab:tactical-11} se esquematiza la distribución arquitectónica 
 \hline
 \multicolumn{4}{l}{\footnotesize\textit{Nota.} Elaboración propia.} \\
 \endlastfoot
-Interface & \texttt{AuthController} & Exposición de endpoints REST para registro, login, refresh y reseteo. & Spring MVC, Jakarta Validation \\
-Application & \texttt{UserAccount} \texttt{CommandService}; \texttt{UserAccount} \texttt{QueryService} & Orquestación de comandos de registro/autenticación/reseteo y consultas de sesión/credenciales. & Spring \texttt{@Transactional}, \texttt{@Service} \\
-Domain & \texttt{UserAccount} \texttt{Repository}; \texttt{BCryptPasswordHasher} & Contrato de persistencia de cuentas (puerto de dominio) y servicio de derivación de claves con sal. & Java / Spring Security Crypto \\
-Infrastructure & \texttt{JpaUserAccount} \texttt{RepositoryAdapter}; \texttt{JwtTokenProvider}; \texttt{BrevoEmailDeliveryAdapter} & Implementación JPA sobre PostgreSQL, emisión de JWT y entrega de correos vía Brevo. & Spring Data JPA, Nimbus, Brevo API \\
+Interface & \texttt{Auth\allowbreak{}Controller}; \texttt{Password\allowbreak{}Reset\allowbreak{}Link\allowbreak{}Page\allowbreak{}Controller} & Endpoints de registro, verificación de correo, inicio y cierre de sesión, renovación de tokens y recuperación de contraseña, y página del enlace de recuperación que abre la aplicación. & Spring MVC, Jakarta Validation \\
+Application & \texttt{User\allowbreak{}Account\allowbreak{}Command\allowbreak{}Service}; \texttt{User\allowbreak{}Session\allowbreak{}Command\allowbreak{}Service}; \texttt{User\allowbreak{}Account\allowbreak{}Query\allowbreak{}Service}; \texttt{Revoke\allowbreak{}User\allowbreak{}Sessions\allowbreak{}On\allowbreak{}Password\allowbreak{}Change\allowbreak{}Event\allowbreak{}Handler}; \texttt{Iam\allowbreak{}Cleanup\allowbreak{}Scheduler} & Comandos de cuenta y de sesión, consultas de cuentas, revocación de sesiones al cambiar la contraseña y depuración programada de cuentas sin verificar y sesiones vencidas. & Spring \texttt{@Service}, \texttt{@Scheduled} \\
+Domain & \texttt{User\allowbreak{}Account}; \texttt{User\allowbreak{}Session} & Agregados de cuenta y sesión con sus reglas de verificación, bloqueo y rotación. & Java / DDD \\
+Infrastructure & \texttt{Bearer\allowbreak{}Authorization\allowbreak{}Request\allowbreak{}Filter}; \texttt{Bearer\allowbreak{}Token\allowbreak{}Service}; \texttt{Argon2\allowbreak{}Hashing\allowbreak{}Service}; \texttt{Secure\allowbreak{}Random\allowbreak{}Verification\allowbreak{}Code\allowbreak{}Generator}; \texttt{Brevo\allowbreak{}Transactional\allowbreak{}Email\allowbreak{}Adapter}; \texttt{Auth\allowbreak{}Request\allowbreak{}Rate\allowbreak{}Limit\allowbreak{}Filter}; \texttt{Iam\allowbreak{}Context\allowbreak{}Facade} & Validación del JWT en cada petición, emisión de tokens JWT y de refresco opacos, hash Argon2 de contraseñas y códigos, envío de correos por Brevo, límite de intentos y fachada para otros contextos. & Spring Security, JJWT, Argon2, Brevo API, Spring Data JPA \\
 \end{longtable}
 \endgroup
 
 ##### Flujo de comunicación y conectividad
 &nbsp;
 
-1. El contenedor cliente (`Android Application` o `Cross-Platform Application`) envía `POST` \nolinkurl{/api/v1/auth/sign-in} con credenciales hacia `AuthController`.
-2. `AuthController` valida el cuerpo de la petición y despacha el comando a `UserAccountCommandService` (mientras que las consultas de sesión o verificación de credenciales son atendidas por `UserAccountQueryService`).
-3. `UserAccountCommandService` recupera la cuenta mediante el puerto `UserAccountRepository`.
-4. Se valida la contraseña delegando en el servicio de dominio `BCryptPasswordHasher`.
-5. Se invoca a `JwtTokenProvider` para generar los tokens JWT con claims de rol y `userId`.
-6. Se dispara el evento de autenticación a través del publicador de eventos para auditoría.
-7. Se retorna `AuthenticatedUserResource` (`200 OK`) a la aplicación cliente.
+1. La aplicación cliente (Android o multiplataforma) envía `POST` \nolinkurl{/api/v1/auth/sign-in} con sus credenciales; `AuthRequestRateLimitFilter` limita los intentos por cuenta y dirección.
+2. `AuthController` valida la petición y delega en `UserAccountCommandService`, que verifica la contraseña con `Argon2HashingService`.
+3. `UserSessionCommandService` abre la sesión y obtiene de `BearerTokenService` el token de acceso JWT y el token de refresco opaco.
+4. En el registro, `UserAccountCommandService` genera el código de verificación con `SecureRandomVerificationCodeGenerator` y lo envía mediante `BrevoTransactionalEmailAdapter`; además publica los eventos de cuenta que consumen Profiles y Subscription.
+5. En cada petición posterior, `BearerAuthorizationRequestFilter` valida el JWT y resuelve el usuario y su rol.
+6. Al cambiar la contraseña, `RevokeUserSessionsOnPasswordChangeEventHandler` revoca todas las sesiones, y `IamCleanupScheduler` depura de forma programada las cuentas sin verificar y las sesiones vencidas.
 
 A continuación, en la \autoref{fig:c4-component-iam} se esquematiza el diagrama de componentes del Bounded Context Identity and Access Management:
 
 \begin{figure}[H]
-\caption{C4 Model - Component Level: Diagrama de Componentes de Identity and Access Management.} \label{fig:c4-component-iam}
+\caption{C4 Model, component level: diagrama de componentes de Identity and Access Management.} \label{fig:c4-component-iam}
 \vspace{0.25cm}
 \centering
 \includegraphics[width=\linewidth,height=0.28\textheight,keepaspectratio]{report/assets/tactical-diagrams/component-diagram-iam.png}
-\caption*{\textit{Nota.} Descomposición de componentes de la arquitectura del Bounded Context Identity and Access Management. Elaboración propia.}
+\caption*{\textit{Nota.} Componentes del Bounded Context Identity and Access Management en el Backend API, con las aplicaciones cliente, los contextos con los que colabora y los servicios externos. Elaboración propia.}
 \end{figure}
 
 #### Bounded Context Software Architecture Code Level Diagrams 
@@ -669,7 +668,7 @@ En la \autoref{tab:tactical-17} se detallan los endpoints RESTful expuestos por 
 \multicolumn{5}{l}{\footnotesize\textit{Nota.} Elaboración propia.} \\
 \endlastfoot
 \texttt{POST} & \nolinkurl{/api/v1/profiles} & \texttt{CreateProfile} \texttt{Request} & \texttt{UserProfile} \texttt{Resource} (201 Created) & Alta inicial de perfil civil para el usuario autenticado. \\
-\texttt{GET} & \nolinkurl{/api/v1/profiles/{userId}} & N/A & \texttt{UserProfile} \texttt{Resource} (200 OK) & Consulta de perfil por identificador de usuario con control de titularidad (*Owner Check*). \\
+\texttt{GET} & \nolinkurl{/api/v1/profiles/{userId}} & N/A & \texttt{UserProfile} \texttt{Resource} (200 OK) & Consulta de perfil por identificador de usuario con control de titularidad (\textit{Owner Check}). \\
 \texttt{PUT} & \nolinkurl{/api/v1/profiles/{userId}} & \texttt{UpdateProfile} \texttt{Request} & \texttt{UserProfile} \texttt{Resource} (200 OK) & Actualización completa de datos personales y teléfono con validación E.164. \\
 \texttt{PATCH} & \nolinkurl{/api/v1/profiles/{userId}} & \texttt{UpdateContact} \texttt{ProfileRequest} & \texttt{UserProfile} \texttt{Resource} (200 OK) & Actualización parcial de datos de contacto y teléfono con validación E.164. \\
 \end{longtable}
@@ -842,19 +841,18 @@ CREATE INDEX idx_profiles_phone
 ```
 
 #### Bounded Context Software Architecture Component Level Diagrams 
-&nbsp;
 
 ##### Descomposición de componentes por capa
 &nbsp;
 
-En la \autoref{tab:tactical-22} se esquematiza la distribución arquitectónica de componentes internos y tecnologías empleadas por cada nivel conceptual:
+En la \autoref{tab:tactical-22} se esquematiza la distribución de los componentes internos y las tecnologías empleadas en cada capa:
 
 
 \begingroup
 \small
 \renewcommand{\arraystretch}{1.08}
 \linespread{1.0}\selectfont
-\begin{longtable}{p{0.11\textwidth} p{0.24\textwidth} p{0.44\textwidth} p{0.10\textwidth}}
+\begin{longtable}{p{0.11\textwidth} p{0.30\textwidth} p{0.38\textwidth} p{0.10\textwidth}}
 \caption{Descomposición de componentes arquitectónicos por capa en User Profiles.} \label{tab:tactical-22} \\
 \hline
 \textbf{Architectural Layer} & \textbf{Main Component(s)} & \textbf{Architectural Responsibility} & \textbf{Key Technologies} \\
@@ -869,31 +867,30 @@ En la \autoref{tab:tactical-22} se esquematiza la distribución arquitectónica 
 \hline
 \multicolumn{4}{l}{\footnotesize\textit{Nota.} Elaboración propia.} \\
 \endlastfoot
-Interface & \texttt{ProfileController} & Endpoints REST para alta, consulta y actualización de perfiles de usuario. & Spring MVC, Jakarta Validation \\
-Application & \texttt{Profile} \texttt{CommandService}; \texttt{Profile} \texttt{QueryService} & Orquestación de comandos de alta y actualización de contacto y consultas de perfil civil. & Spring \texttt{@Transactional}, \texttt{@Service} \\
-Domain & \texttt{Profile} \texttt{Repository}; \texttt{PhoneNumberValidator} & Contrato de persistencia de perfil (puerto de dominio) y servicio de validación de formato internacional E.164. & Java puro / libphonenumber \\
-Infrastructure & \texttt{JpaProfile} \texttt{RepositoryAdapter}; \texttt{DomainEventPublisher} & Persistencia JPA sobre PostgreSQL (\texttt{profiles.profiles}) y despacho de eventos de dominio. & Spring Data JPA, Spring Events \\
+Interface & \texttt{Profile\allowbreak{}Controller} & Endpoints de consulta y actualización del perfil y del contacto. & Spring MVC, Jakarta Validation \\
+Application & \texttt{Profile\allowbreak{}Command\allowbreak{}Service}; \texttt{Profile\allowbreak{}Query\allowbreak{}Service}; \texttt{Create\allowbreak{}Profile\allowbreak{}On\allowbreak{}User\allowbreak{}Signed\allowbreak{}Up\allowbreak{}Handler}; \texttt{Delete\allowbreak{}Profile\allowbreak{}On\allowbreak{}User\allowbreak{}Account\allowbreak{}Deleted\allowbreak{}Handler} & Comandos y consultas de perfiles, creación del perfil al registrarse y eliminación al descartar o borrar la cuenta. & Spring \texttt{@Service}, eventos de Spring \\
+Domain & \texttt{Profile} & Agregado del perfil con nombre, país y contacto validado. & Java / DDD \\
+Infrastructure & \texttt{Libphonenumber\allowbreak{}Adapter}; \texttt{External\allowbreak{}Iam\allowbreak{}Service}; \texttt{Profile\allowbreak{}Context\allowbreak{}Facade} & Validación del teléfono por país, lectura de la cuenta desde IAM y fachada de nombres y contacto para otros contextos. & libphonenumber, Spring Data JPA \\
 \end{longtable}
 \endgroup
 
 ##### Flujo de comunicación y conectividad
 &nbsp;
 
-1. El contenedor cliente móvil (`Android Application` o `Cross-Platform Application`) despacha `PUT` \nolinkurl{/api/v1/profiles/{userId}} con datos de contacto hacia `ProfileController`.
-2. `ProfileController` extrae el `userId` del claim JWT, valida la correspondencia de titularidad (*Owner Check*) con el recurso de la ruta y delega el comando en `ProfileCommandService` (mientras que las consultas de perfil civil son atendidas por `ProfileQueryService`).
-3. `ProfileCommandService` carga el registro mediante el puerto de dominio `ProfileRepository`.
-4. Invoca el servicio de dominio `PhoneNumberValidator` para normalizar el número telefónico al estándar E.164.
-5. Se persisten las modificaciones atómicamente en PostgreSQL a través de `ProfileRepository` (implementado por `JpaProfileRepositoryAdapter`).
-6. Se despacha el evento de actualización de contacto vía `DomainEventPublisher`, el cual es consumido asíncronamente por *Cooperative Operations* para actualizar el padrón de socios.
+1. Al registrarse un usuario, IAM publica `UserSignedUp` y `CreateProfileOnUserSignedUpHandler` crea su perfil mediante `ProfileCommandService`.
+2. La aplicación cliente envía `PUT` \nolinkurl{/api/v1/profiles/{userId}} hacia `ProfileController`.
+3. `ProfileCommandService` valida el teléfono con `LibphonenumberAdapter` y consulta la cuenta en IAM mediante `ExternalIamService`.
+4. El perfil actualizado se guarda en los repositorios JPA del contexto y se retorna a la aplicación.
+5. Cuando la cuenta se descarta o se elimina, los manejadores de eventos borran el perfil, y `ProfileContextFacade` expone nombres y contacto a Subscription, Settlement y Territory.
 
 A continuación, en la \autoref{fig:c4-component-profiles} se esquematiza el diagrama de componentes del Bounded Context User Profiles:
 
 \begin{figure}[H]
-\caption{C4 Model - Component Level: Diagrama de Componentes de User Profiles.} \label{fig:c4-component-profiles}
+\caption{C4 Model, component level: diagrama de componentes de User Profiles.} \label{fig:c4-component-profiles}
 \vspace{0.25cm}
 \centering
 \includegraphics[width=\linewidth,height=0.28\textheight,keepaspectratio]{report/assets/tactical-diagrams/component-diagram-profiles.png}
-\caption*{\textit{Nota.} Descomposición de componentes de la arquitectura del Bounded Context User Profiles. Elaboración propia.}
+\caption*{\textit{Nota.} Componentes del Bounded Context User Profiles en el Backend API, con las aplicaciones cliente, los contextos con los que colabora y los servicios externos. Elaboración propia.}
 \end{figure}
 
 #### Bounded Context Software Architecture Code Level Diagrams 
@@ -1640,14 +1637,14 @@ CREATE TABLE subscription.invitation_codes (
 ##### Descomposición de componentes por capa
 &nbsp;
 
-En la \autoref{tab:tactical-42} se esquematiza la distribución arquitectónica de componentes internos y tecnologías empleadas por cada nivel conceptual:
+En la \autoref{tab:tactical-42} se esquematiza la distribución de los componentes internos y las tecnologías empleadas en cada capa:
 
 
 \begingroup
 \small
 \renewcommand{\arraystretch}{1.08}
 \linespread{1.0}\selectfont
-\begin{longtable}{p{0.11\textwidth} p{0.24\textwidth} p{0.44\textwidth} p{0.10\textwidth}}
+\begin{longtable}{p{0.11\textwidth} p{0.30\textwidth} p{0.38\textwidth} p{0.10\textwidth}}
 \caption{Descomposición de componentes arquitectónicos por capa en Subscription and Cooperative Membership.} \label{tab:tactical-42} \\
 \hline
 \textbf{Architectural Layer} & \textbf{Main Component(s)} & \textbf{Architectural Responsibility} & \textbf{Key Technologies} \\
@@ -1662,32 +1659,31 @@ En la \autoref{tab:tactical-42} se esquematiza la distribución arquitectónica 
 \hline
 \multicolumn{4}{l}{\footnotesize\textit{Nota.} Elaboración propia.} \\
 \endlastfoot
-Interface & \texttt{Subscription} \texttt{Controller}; \texttt{PaymentWebhookController}; \texttt{CooperativeInvitationController}; \texttt{CodeRedemptionController} & Endpoints REST para suscripciones, checkout, webhooks IPN, canje y lotes de códigos. & Spring MVC, Webhook Filter \\
-Application & \texttt{Subscription} \texttt{CommandService}; \texttt{Subscription} \texttt{QueryService}; \texttt{PaymentReconciliation} \texttt{CommandService}; \texttt{CooperativeInvitation} \texttt{CommandService}; \texttt{CooperativeInvitation} \texttt{QueryService} & Orquestacinnn de comandos comerciales/pagos, consultas de planes/cuotas, conciliación IPN y canjes. & Spring \texttt{@Transactional}, \texttt{@Service} \\
-Domain & \texttt{Subscription} \texttt{Repository}; \texttt{CooperativeInvitation} \texttt{BatchRepository}; \texttt{CooperativeLicense} \texttt{Repository}; \texttt{InvitationCodeGenerator}; \texttt{HectareQuotaPolicy}; \texttt{SubscriptionActivationPolicy} & Puertos de repositorio y servicios de dominio para cuotas de hectáreas, códigos y períodos de vigencia. & Java Security / SecureRandom \\
-Infrastructure & \texttt{JpaSubscription} \texttt{RepositoryAdapter}; \texttt{JpaInvitationBatch} \texttt{RepositoryAdapter}; \texttt{JpaCooperativeLicense} \texttt{RepositoryAdapter}; \texttt{MercadoPagoPayment} \texttt{Adapter}; \texttt{DomainEventPublisher} & Adaptadores de persistencia JPA sobre PostgreSQL, cliente HTTP de Mercado Pago y publicador de eventos. & Spring Data JPA, HTTP Client \\
+Interface & \texttt{Subscription\allowbreak{}Controller}; \texttt{Checkout\allowbreak{}Return\allowbreak{}Page\allowbreak{}Controller}; \texttt{Quota\allowbreak{}Extension\allowbreak{}Controller}; \texttt{Cooperative\allowbreak{}Code\allowbreak{}Redemption\allowbreak{}Controller}; \texttt{Data\allowbreak{}Sharing\allowbreak{}Consent\allowbreak{}Controller}; \texttt{Cooperative\allowbreak{}License\allowbreak{}Controller}; \texttt{Manager\allowbreak{}Code\allowbreak{}Redemption\allowbreak{}Controller}; \texttt{Invitation\allowbreak{}Code\allowbreak{}Controller}; \texttt{Payment\allowbreak{}Notification\allowbreak{}Controller} & Planes, checkout y extensiones del productor; canje de códigos con su consentimiento; activación de la licencia y emisión de códigos del gestor; webhook de Mercado Pago. & Spring MVC, Jakarta Validation \\
+Application & \texttt{Subscription\allowbreak{}Command\allowbreak{}Service}; \texttt{Checkout\allowbreak{}Service}; \texttt{Cooperative\allowbreak{}License\allowbreak{}Command\allowbreak{}Service}; \texttt{Invitation\allowbreak{}Code\allowbreak{}Command\allowbreak{}Service}; \texttt{Cooperative\allowbreak{}Code\allowbreak{}Redemption\allowbreak{}Command\allowbreak{}Service}; \texttt{Quota\allowbreak{}Extension\allowbreak{}Command\allowbreak{}Service}; \texttt{Subscription Query Services}; \texttt{Account and License Event Handlers} & Activación y renovación de suscripciones, licencias y asientos, emisión y canje de códigos con consentimiento, extensiones de hectáreas y liberación de asientos y licencias de cuentas eliminadas. & Spring \texttt{@Service}, eventos de Spring \\
+Domain & \texttt{Subscription}; \texttt{Cooperative\allowbreak{}License}; \texttt{Invitation\allowbreak{}Code}; \texttt{Manager\allowbreak{}Activation\allowbreak{}Code}; \texttt{Data\allowbreak{}Sharing\allowbreak{}Consent}; \texttt{Quota\allowbreak{}Extension}; \texttt{Subscription\allowbreak{}Pricing\allowbreak{}Policy}; \texttt{Plan\allowbreak{}Extension\allowbreak{}Policy} & Agregados de suscripción, licencia, códigos, consentimiento y extensiones, y políticas de precio y extensión de planes. & Java / DDD \\
+Infrastructure & \texttt{Mercado\allowbreak{}Pago\allowbreak{}Gateway}; \texttt{Aes\allowbreak{}Gcm\allowbreak{}Invitation\allowbreak{}Code\allowbreak{}Cipher}; \texttt{Redemption\allowbreak{}Request\allowbreak{}Rate\allowbreak{}Limit\allowbreak{}Filter}; \texttt{External\allowbreak{}Iam\allowbreak{}Service}; \texttt{External\allowbreak{}Profile\allowbreak{}Service}; \texttt{External\allowbreak{}Orchard\allowbreak{}Service}; \texttt{Subscription\allowbreak{}Context\allowbreak{}Facade} & Checkout y verificación de pagos y webhooks, cifrado de los códigos, límite de intentos de canje, lecturas de otros contextos y fachada de entitlements y patrocinios. & Mercado Pago API, AES-GCM, Spring Data JPA \\
 \end{longtable}
 \endgroup
 
 ##### Flujo de comunicación y conectividad
 &nbsp;
 
-1. El productor formaliza la intención de alta enviando `POST` \nolinkurl{/api/v1/subscriptions} hacia `SubscriptionController`, el cual delega en `SubscriptionCommandService`; este valida el cupo mediante `HectareQuotaPolicy` y persiste la suscripción en estado pendiente vía `SubscriptionRepository`.
-2. Seguidamente, despacha `POST` \nolinkurl{/api/v1/subscriptions/{id}/checkouts}; `SubscriptionCommandService` registra el `PaymentIntent`, se comunica con `MercadoPagoPaymentAdapter` y retorna el `checkoutUrl` seguro de Mercado Pago (`Checkout` `Resource`). Las consultas de suscripción y cuotas activas se resuelven a través de `SubscriptionQueryService`.
-3. El usuario completa la transacción en el gateway; Mercado Pago notifica asíncronamente a `POST` \nolinkurl{/api/v1/payment-notifications/mercado-pago}.
-4. `PaymentWebhookController` autentica la firma criptográfica HMAC y delega el procesamiento en `PaymentReconciliationCommandService`.
-5. `PaymentReconciliationCommandService` actualiza el estado a activo mediante `SubscriptionRepository` y publica el evento de activación de suscripción vía `DomainEventPublisher`.
-6. En el modelo corporativo, el socio canjea su cupo con `POST` \nolinkurl{/api/v1/cooperative-code-redemptions}; `CodeRedemptionController` delega en `CooperativeInvitationCommandService`, el cual valida el código contra `CooperativeInvitationBatchRepository`, marca el código como redimido y emite evento de canje hacia *Cooperative Operations*.
-7. El gestor cooperativo puede consultar el estado de lotes y cupos mediante `CooperativeInvitationQueryService`, o bien revocar un código disponible despachando `POST` \nolinkurl{/api/v1/invitation-codes/{id}/revocations} hacia `CooperativeInvitationCommandService`, lo cual dispara el evento de revocación y restituye cupos a la licencia en `CooperativeLicenseRepository`.
+1. El gestor técnico activa la licencia desde la aplicación multiplataforma y emite códigos con `POST` \nolinkurl{/api/v1/invitation-codes}; `InvitationCodeCommandService` los genera y cifra con `AesGcmInvitationCodeCipher`.
+2. El productor canjea un código desde la aplicación Android con `POST` \nolinkurl{/api/v1/cooperative-code-redemptions}; `RedemptionRequestRateLimitFilter` limita los intentos.
+3. `CooperativeCodeRedemptionCommandService` descifra el código, verifica el cupo de la licencia con las hectáreas del productor (vía `ExternalOrchardService`) y registra el consentimiento de datos.
+4. Para la suscripción individual, `SubscriptionCommandService` calcula el precio con sus políticas y `MercadoPagoGateway` crea el checkout alojado.
+5. Mercado Pago notifica el pago firmado a `PaymentNotificationController`, que confirma la suscripción.
+6. Los manejadores de eventos liberan asientos y licencias de las cuentas eliminadas en IAM, y `SubscriptionContextFacade` expone entitlements, licencias, patrocinios y consentimiento a Orchard y Territory.
 
 A continuación, en la \autoref{fig:c4-component-subscription} se esquematiza el diagrama de componentes del Bounded Context Subscription and Cooperative Membership:
 
 \begin{figure}[H]
-\caption{C4 Model - Component Level: Diagrama de Componentes de Subscription and Cooperative Membership.} \label{fig:c4-component-subscription}
+\caption{C4 Model, component level: diagrama de componentes de Subscription and Cooperative Membership.} \label{fig:c4-component-subscription}
 \vspace{0.25cm}
 \centering
 \includegraphics[width=\linewidth,height=0.28\textheight,keepaspectratio]{report/assets/tactical-diagrams/component-diagram-subscription.png}
-\caption*{\textit{Nota.} Descomposición de componentes de la arquitectura del Bounded Context Subscription and Cooperative Membership. Elaboración propia.}
+\caption*{\textit{Nota.} Componentes del Bounded Context Subscription and Cooperative Membership en el Backend API, con las aplicaciones cliente, los contextos con los que colabora y los servicios externos. Elaboración propia.}
 \end{figure}
 
 #### Bounded Context Software Architecture Code Level Diagrams 
@@ -2126,14 +2122,14 @@ CREATE INDEX idx_plots_status ON orchard.plots(status);
 ##### Descomposición de componentes por capa
 &nbsp;
 
-En la \autoref{tab:tactical-53} se esquematiza la distribución arquitectónica de componentes internos y tecnologías empleadas por cada nivel conceptual:
+En la \autoref{tab:tactical-53} se esquematiza la distribución de los componentes internos y las tecnologías empleadas en cada capa:
 
 
 \begingroup
 \small
 \renewcommand{\arraystretch}{1.08}
 \linespread{1.0}\selectfont
-\begin{longtable}{p{0.11\textwidth} p{0.24\textwidth} p{0.44\textwidth} p{0.10\textwidth}}
+\begin{longtable}{p{0.11\textwidth} p{0.30\textwidth} p{0.38\textwidth} p{0.10\textwidth}}
 \caption{Descomposición de componentes arquitectónicos por capa en Olive Orchard and Plot Management.} \label{tab:tactical-53} \\
 \hline
 \textbf{Architectural Layer} & \textbf{Main Component(s)} & \textbf{Architectural Responsibility} & \textbf{Key Technologies} \\
@@ -2148,31 +2144,31 @@ En la \autoref{tab:tactical-53} se esquematiza la distribución arquitectónica 
 \hline
 \multicolumn{4}{l}{\footnotesize\textit{Nota.} Elaboración propia.} \\
 \endlastfoot
-Interface & \texttt{PlotController} & Controladores REST con parámetro canónico \texttt{{plotId}} para registro, actualización, baja y sincronización delta. & Spring MVC, Jakarta Validation \\
-Application & \texttt{PlotCommandService}; \texttt{PlotQueryService} & Orquestación de comandos de predio, control de concurrencia optimista (\texttt{If-Match}) y consultas de parcelas. & Spring \texttt{@Transactional}, \texttt{@Service} \\
-Domain & \texttt{Plot} \texttt{Repository}; \texttt{GeospatialPolygonValidator}; \texttt{SubscriptionQuotaPort} & Contrato de persistencia (puerto de dominio), validación topológica JTS y verificación de cupo de ha. & Java puro / JTS Topology Suite \\
-Infrastructure & \texttt{JpaPlotRepository} \texttt{Adapter}; \texttt{DomainEventPublisher} & Persistencia JPA en PostgreSQL con soporte geoespacial PostGIS y despacho de eventos de dominio. & Spring Data JPA, PostGIS, Hibernate Spatial \\
+Interface & \texttt{Plot\allowbreak{}Controller}; \texttt{Field\allowbreak{}Note\allowbreak{}Controller} & Registro, edición, eliminación y restauración de parcelas, y notas de campo con fotos. & Spring MVC, Jakarta Validation \\
+Application & \texttt{Plot\allowbreak{}Command\allowbreak{}Service}; \texttt{Field\allowbreak{}Note\allowbreak{}Command\allowbreak{}Service}; \texttt{Plot\allowbreak{}Query\allowbreak{}Service}; \texttt{Field\allowbreak{}Note\allowbreak{}Query\allowbreak{}Service}; \texttt{Plot\allowbreak{}Access\allowbreak{}Policy} & Comandos y consultas de parcelas y notas, y verificación de que la parcela pertenece al productor. & Spring \texttt{@Service} \\
+Domain & \texttt{Plot}; \texttt{Field\allowbreak{}Note}; \texttt{Cadastral\allowbreak{}Geometry\allowbreak{}Service} & Agregados de parcela y nota de campo, y validación del polígono GeoJSON con el cálculo de su área. & Java / DDD \\
+Infrastructure & \texttt{External\allowbreak{}Subscription\allowbreak{}Service}; \texttt{Orchard\allowbreak{}Context\allowbreak{}Facade} & Lectura del cupo de hectáreas en Subscription y fachada de parcelas, titulares y geometría para otros contextos. & Spring Data JPA \\
 \end{longtable}
 \endgroup
 
 ##### Flujo de comunicación y conectividad
 &nbsp;
 
-1. El contenedor cliente móvil (`Android Application` o `Cross-Platform Application`) captura vértices GPS y envía `POST` \nolinkurl{/api/v1/plots} hacia `PlotController`.
-2. El controlador valida el cuerpo sintácticamente y delega las operaciones de escritura en `PlotCommandService` (mientras que las lecturas de predios y sincronización delta son resueltas por `PlotQueryService`).
-3. `PlotCommandService` invoca `SubscriptionQuotaPort` para verificar el cupo activo disponible en la suscripción del productor.
-4. Si hay cupo suficiente, delega en `GeospatialPolygonValidator` la validación de no auto-intersección del polígono GeoJSON y computa área y densidad arbórea.
-5. Se persiste el predio y su registro de revisión histórica en PostgreSQL a través del puerto `PlotRepository` (implementado por `JpaPlotRepositoryAdapter`).
-6. Se dispara `PlotRegisteredEvent` vía `DomainEventPublisher`, permitiendo que *Telemetry* y *Phenology* sincronicen el seguimiento agronómico.
+1. La aplicación Android envía `POST` \nolinkurl{/api/v1/plots} con el polígono GeoJSON hacia `PlotController`.
+2. `PlotCommandService` valida la geometría y el área con `CadastralGeometryService`.
+3. Mediante `ExternalSubscriptionService` comprueba que el área quepa en el cupo de hectáreas del productor.
+4. La parcela se guarda y se publican los eventos de parcela, que consume Territory para reevaluar las alertas de sector.
+5. Las notas de campo siguen el mismo camino con `FieldNoteController` y `FieldNoteCommandService`, y `PlotAccessPolicy` verifica la propiedad en cada operación.
+6. `OrchardContextFacade` expone las parcelas a Subscription, Telemetry, Phenology, Thinning, Settlement y Territory.
 
 A continuación, en la \autoref{fig:c4-component-orchard} se esquematiza el diagrama de componentes del Bounded Context Olive Orchard and Plot Management:
 
 \begin{figure}[H]
-\caption{C4 Model - Component Level: Diagrama de Componentes de Olive Orchard and Plot Management.} \label{fig:c4-component-orchard}
+\caption{C4 Model, component level: diagrama de componentes de Olive Orchard and Plot Management.} \label{fig:c4-component-orchard}
 \vspace{0.25cm}
 \centering
 \includegraphics[width=\linewidth,height=0.28\textheight,keepaspectratio]{report/assets/tactical-diagrams/component-diagram-orchard.png}
-\caption*{\textit{Nota.} Descomposición de componentes de la arquitectura del Bounded Context Olive Orchard and Plot Management. Elaboración propia.}
+\caption*{\textit{Nota.} Componentes del Bounded Context Olive Orchard and Plot Management en el Backend API, con las aplicaciones cliente, los contextos con los que colabora y los servicios externos. Elaboración propia.}
 \end{figure}
 
 #### Bounded Context Software Architecture Code Level Diagrams 
@@ -2975,14 +2971,14 @@ CREATE INDEX idx_telemetry_plot_time
 ##### Descomposición de componentes por capa
 &nbsp;
 
-En la \autoref{tab:tactical-76} se esquematiza la distribución arquitectónica de componentes internos y tecnologías empleadas por cada nivel conceptual:
+En la \autoref{tab:tactical-76} se esquematiza la distribución de los componentes internos y las tecnologías empleadas en cada capa:
 
 
 \begingroup
 \small
 \renewcommand{\arraystretch}{1.08}
 \linespread{1.0}\selectfont
-\begin{longtable}{p{0.11\textwidth} p{0.24\textwidth} p{0.44\textwidth} p{0.10\textwidth}}
+\begin{longtable}{p{0.11\textwidth} p{0.30\textwidth} p{0.38\textwidth} p{0.10\textwidth}}
 \caption{Descomposición de componentes arquitectónicos por capa en Agroclimatic Telemetry and Sensor Monitoring.} \label{tab:tactical-76} \\
 \hline
 \textbf{Architectural Layer} & \textbf{Main Component(s)} & \textbf{Architectural Responsibility} & \textbf{Key Technologies} \\
@@ -2997,31 +2993,30 @@ En la \autoref{tab:tactical-76} se esquematiza la distribución arquitectónica 
 \hline
 \multicolumn{4}{l}{\footnotesize\textit{Nota.} Elaboración propia.} \\
 \endlastfoot
-Interface & \texttt{PlotIot} \texttt{DeviceController}; \texttt{PlotTelemetryController}; \texttt{PlotForecastController} & Ingesta horaria, configuración de nodos sensores y consulta REST de series agroclimáticas y pronóstico. & Spring MVC, Jakarta Validation \\
-Application & \texttt{Telemetry-} \texttt{CommandService}; \texttt{Telemetry-} \texttt{QueryService}; \texttt{ForecastSync-} \texttt{Scheduler} & Orquestación de comandos de sensores/lecturas, consultas de series/alertas y tarea programada de clima. & Spring \texttt{@Transactional}, \texttt{@Scheduled}, \texttt{@Service} \\
-Domain & \texttt{Virtual} \texttt{SensorNode} \texttt{Repository}; \texttt{TelemetrySeries} \texttt{Repository}; \texttt{AgroclimaticThresholdEvaluator} & Contratos de persistencia (puertos de dominio) y servicio de evaluación de estrés hídrico (SWP) y heladas. & Java puro / DDD \\
-Infrastructure & \texttt{JpaVirtualSensorNode} \texttt{RepositoryAdapter}; \texttt{JpaTelemetrySeries} \texttt{RepositoryAdapter}; \texttt{OpenMeteoWeatherAdapter}; \texttt{SpringDomainEventPublisher} & Persistencia JPA en PostgreSQL, consumo API Open-Meteo y publicación de eventos. & Spring Data JPA, HTTP Client, Caffeine \\
+Interface & \texttt{Telemetry\allowbreak{}Controller}; \texttt{Io\allowbreak{}TDevice\allowbreak{}Controller}; \texttt{Agroclimatic\allowbreak{}Incident\allowbreak{}Controller}; \texttt{Weather\allowbreak{}Forecast\allowbreak{}Controller} & Lecturas horarias y tendencias, nodo virtual de la parcela, alertas agroclimáticas y pronóstico de siete días. & Spring MVC, Jakarta Validation \\
+Application & \texttt{Io\allowbreak{}TDevice\allowbreak{}Command\allowbreak{}Service}; \texttt{Agroclimatic\allowbreak{}Incident\allowbreak{}Command\allowbreak{}Service}; \texttt{Virtual\allowbreak{}Node\allowbreak{}Telemetry\allowbreak{}Simulator}; \texttt{Frost\allowbreak{}Forecast\allowbreak{}Monitor}; \texttt{Telemetry\allowbreak{}Retention\allowbreak{}Scheduler}; \texttt{Telemetry Event Handlers}; \texttt{Telemetry Query Services} & Registro y calibración del nodo, alertas, simulación de lecturas, monitoreo de heladas, retención de lecturas y alertas por eventos de pronóstico y de frío invernal. & Spring \texttt{@Service}, \texttt{@Scheduled} \\
+Domain & \texttt{Io\allowbreak{}TDevice}; \texttt{Telemetry\allowbreak{}Series}; \texttt{Hourly\allowbreak{}Telemetry\allowbreak{}Reading}; \texttt{Agroclimatic\allowbreak{}Incident}; \texttt{Agroclimatic\allowbreak{}Threshold\allowbreak{}Evaluator} & Agregados de dispositivo, series, lecturas e incidencias, y evaluación de umbrales de helada, calor y estrés hídrico. & Java / DDD \\
+Infrastructure & \texttt{Open\allowbreak{}Meteo\allowbreak{}Hourly\allowbreak{}Weather\allowbreak{}Adapter}; \texttt{Open\allowbreak{}Meteo\allowbreak{}Weather\allowbreak{}Client\allowbreak{}Adapter}; \texttt{External\allowbreak{}Orchard\allowbreak{}Service}; \texttt{External\allowbreak{}Phenology\allowbreak{}Service}; \texttt{Telemetry\allowbreak{}Context\allowbreak{}Facade} & Consumo de Open-Meteo, lecturas de Orchard y Phenology y fachada de alertas, lecturas y clima. & Open-Meteo API, Spring Data JPA \\
 \end{longtable}
 \endgroup
 
 ##### Flujo de comunicación y conectividad
 &nbsp;
 
-1. El nodo sensor o simulador despacha `POST` \nolinkurl{/api/v1/plots/{plotId}/telemetries} hacia `PlotTelemetryController`.
-2. `PlotTelemetryController` valida el payload y delega la ingesta en `TelemetryCommandService`. Las consultas de series temporales y pronóstico a 7 días son atendidas por `TelemetryQueryService`.
-3. `TelemetryCommandService` persiste la medición en `TelemetrySeriesRepository` (implementado por `JpaTelemetrySeriesRepositoryAdapter`).
-4. Se invoca el servicio de dominio `AgroclimaticThresholdEvaluator` verificando los límites de potencial hídrico en tallo (SWP), golpe de calor y heladas.
-5. Si se excede el umbral crítico, `TelemetryCommandService` dispara `HydricStressAlertTriggeredEvent` vía `SpringDomainEventPublisher`, notificando in-app a la aplicación cliente.
-6. En paralelo, `ForecastSyncScheduler` sincroniza periódicamente la predicción meteorológica consumiendo la API de Open-Meteo vía `OpenMeteoWeatherAdapter`.
+1. `VirtualNodeTelemetrySimulator` genera de forma programada lecturas sintéticas etiquetadas de clima y suelo para cada nodo virtual registrado.
+2. `AgroclimaticThresholdEvaluator` evalúa las lecturas y, si superan un umbral, `AgroclimaticIncidentCommandService` levanta la alerta.
+3. `FrostForecastMonitor` consulta el pronóstico mediante los adaptadores de Open-Meteo y levanta las alertas de helada; los manejadores de eventos reaccionan al pronóstico ingerido y al frío invernal que evalúa Phenology.
+4. La aplicación Android consulta `GET` \nolinkurl{/api/v1/plots/{plotId}/telemetries} y las alertas en \nolinkurl{/api/v1/agroclimatic-incidents}, donde puede posponerlas o descartarlas.
+5. `TelemetryRetentionScheduler` elimina las lecturas vencidas, y las incidencias publican eventos que Territory usa para reevaluar las alertas de sector.
 
-A continuación, en la \autoref{fig:c4-component-telemetry} se esquematiza el diagrama de componentes del Bounded Context Agroclimatic Telemetry:
+A continuación, en la \autoref{fig:c4-component-telemetry} se esquematiza el diagrama de componentes del Bounded Context Agroclimatic Telemetry and Sensor Monitoring:
 
 \begin{figure}[H]
-\caption{C4 Model - Component Level: Diagrama de Componentes de Agroclimatic Telemetry.} \label{fig:c4-component-telemetry}
+\caption{C4 Model, component level: diagrama de componentes de Agroclimatic Telemetry and Sensor Monitoring.} \label{fig:c4-component-telemetry}
 \vspace{0.25cm}
 \centering
 \includegraphics[width=\linewidth,height=0.28\textheight,keepaspectratio]{report/assets/tactical-diagrams/component-diagram-telemetry.png}
-\caption*{\textit{Nota.} Descomposición de componentes de la arquitectura del Bounded Context Agroclimatic Telemetry. Elaboración propia.}
+\caption*{\textit{Nota.} Componentes del Bounded Context Agroclimatic Telemetry and Sensor Monitoring en el Backend API, con las aplicaciones cliente, los contextos con los que colabora y los servicios externos. Elaboración propia.}
 \end{figure}
 
 #### Bounded Context Software Architecture Code Level Diagrams 
@@ -3618,14 +3613,14 @@ CREATE TABLE phenology.chill_trackers (
 ##### Descomposición de componentes por capa
 &nbsp;
 
-En la \autoref{tab:tactical-93} se esquematiza la distribución arquitectónica de componentes internos y tecnologías empleadas por cada nivel conceptual:
+En la \autoref{tab:tactical-93} se esquematiza la distribución de los componentes internos y las tecnologías empleadas en cada capa:
 
 
 \begingroup
 \small
 \renewcommand{\arraystretch}{1.08}
 \linespread{1.0}\selectfont
-\begin{longtable}{p{0.11\textwidth} p{0.24\textwidth} p{0.44\textwidth} p{0.10\textwidth}}
+\begin{longtable}{p{0.11\textwidth} p{0.30\textwidth} p{0.38\textwidth} p{0.10\textwidth}}
 \caption{Descomposición de componentes arquitectónicos por capa en Phenology and Historical Bearing Analytics.} \label{tab:tactical-93} \\
 \hline
 \textbf{Architectural Layer} & \textbf{Main Component(s)} & \textbf{Architectural Responsibility} & \textbf{Key Technologies} \\
@@ -3640,31 +3635,30 @@ En la \autoref{tab:tactical-93} se esquematiza la distribución arquitectónica 
 \hline
 \multicolumn{4}{l}{\footnotesize\textit{Nota.} Elaboración propia.} \\
 \endlastfoot
-Interface & \texttt{PlotChillController}; \texttt{PlotPhenologyController}; \texttt{PlotHarvestRecordController}; \texttt{PlotBearingController} & API REST para seguimiento fenológico, acumulación de frío, cosechas históricas y vecería. & Spring MVC, Jakarta Validation \\
-Application & \texttt{Phenology} \texttt{CommandService}; \texttt{PhenologyQueryService}; \texttt{DailyChillComputationJob} & Orquestación de comandos de estadios y cosechas, consultas de frío/vecería y tarea programada de frío Erez. & Spring \texttt{@Transactional}, \texttt{@Scheduled}, \texttt{@Service} \\
-Domain & \texttt{ChillAccumulation} \texttt{TrackerRepository}; \texttt{ErezDynamicModelCalculator}; \texttt{GrowingDegreeDaysCalculator}; \texttt{HoblynBbiCalculatorService} & Contrato de persistencia (puerto de dominio), algoritmos biológicos Erez, GDD post-antesis e índice $BBI$ de Hoblyn. & Java puro / DDD \\
-Infrastructure & \texttt{JpaChillAccumulation} \texttt{TrackerRepositoryAdapter}; \texttt{SpringDomainEventPublisher} & Persistencia JPA en PostgreSQL (\texttt{phenology}) y despacho de eventos de dominio. & Spring Data JPA, Spring Events \\
+Interface & \texttt{Harvest\allowbreak{}Record\allowbreak{}Controller}; \texttt{Phenology\allowbreak{}Metric\allowbreak{}Controller} & Historial de cosechas de la parcela y métricas de frío invernal, índice de vecería y calendario fenológico. & Spring MVC, Jakarta Validation \\
+Application & \texttt{Harvest\allowbreak{}Record\allowbreak{}Command\allowbreak{}Service}; \texttt{Harvest\allowbreak{}Record\allowbreak{}Query\allowbreak{}Service}; \texttt{Phenology\allowbreak{}Metric\allowbreak{}Query\allowbreak{}Service}; \texttt{Winter\allowbreak{}Warmth\allowbreak{}Monitor} & Registro y corrección de cosechas históricas, cálculo de métricas y monitoreo programado del frío invernal. & Spring \texttt{@Service}, \texttt{@Scheduled} \\
+Domain & \texttt{Chill\allowbreak{}Accumulation\allowbreak{}Tracker}; \texttt{Historical\allowbreak{}Harvest\allowbreak{}Entry}; \texttt{Hoblyn\allowbreak{}Bbi\allowbreak{}Calculator\allowbreak{}Service}; \texttt{Erez\allowbreak{}Dynamic\allowbreak{}Model\allowbreak{}Calculator}; \texttt{Chill\allowbreak{}Season\allowbreak{}Evaluator}; \texttt{Harvest\allowbreak{}Campaign\allowbreak{}Year\allowbreak{}Policy} & Seguimiento del frío y del historial, cálculo del índice de vecería de Hoblyn, modelo dinámico de Erez y política del año de campaña. & Java / DDD \\
+Infrastructure & \texttt{Open\allowbreak{}Meteo\allowbreak{}Archive\allowbreak{}Temperature\allowbreak{}Adapter}; \texttt{External\allowbreak{}Orchard\allowbreak{}Service}; \texttt{Phenology\allowbreak{}Context\allowbreak{}Facade} & Temperaturas horarias archivadas de Open-Meteo, lectura de ubicación y variedad en Orchard y fachada de frío, índice y potencial floral. & Open-Meteo API, Spring Data JPA \\
 \end{longtable}
 \endgroup
 
 ##### Flujo de comunicación y conectividad
 &nbsp;
 
-1. El contenedor cliente móvil (`Android Application` o `Cross-Platform Application`) registra un estadio visual de floración con `POST` \nolinkurl{/api/v1/plots/{plotId}/phenology-observations} (o rectifica cosechas históricas vía `PlotHarvestRecordController`).
-2. `PlotPhenologyController` delega la mutación en `PhenologyCommandService`, actualizando el estadio a BBCH 65 en `ChillAccumulation` `TrackerRepository`. Las consultas de frío, GDD y vecería son atendidas por `PhenologyQueryService`.
-3. Diariamente, `DailyChillComputationJob` activa `PhenologyCommandService` para ejecutar el cálculo dinámico de porciones de frío (`ErezDynamicModelCalculator`) y acumular grados-día (`GrowingDegreeDaysCalculator`).
-4. Al alcanzar $680^\circ\text{C}\cdot\text{día}$ acumulados, se transiciona `isWindowClosed = true` y `PhenologyCommandService` despacha `PitHardeningStageReachedEvent` vía `SpringDomainEventPublisher`.
-5. El evento es recibido reactivamente por *Crop Load Regulation*, invalidando prescripciones de aclareo pendientes.
-6. Ante la incorporación de cosechas históricas, `PhenologyCommandService` persiste los rendimientos en `ChillAccumulation` `TrackerRepository`, y `PhenologyQueryService` computa el índice $BBI$ de Hoblyn mediante `HoblynBbiCalculatorService`.
+1. La aplicación Android registra las cosechas con `POST` \nolinkurl{/api/v1/plots/{plotId}/harvest-records}; `HarvestRecordCommandService` aplica `HarvestCampaignYearPolicy`.
+2. Al consultar `GET` \nolinkurl{/api/v1/plots/{plotId}/metrics}, `PhenologyMetricQueryService` lee la ubicación de la parcela mediante `ExternalOrchardService`.
+3. Con las temperaturas archivadas de `OpenMeteoArchiveTemperatureAdapter`, calcula el frío invernal con `ErezDynamicModelCalculator` y el índice de vecería con `HoblynBbiCalculatorService`.
+4. `WinterWarmthMonitor` evalúa la temporada de frío de forma programada y publica `WinterWarmthEvaluated`, que Telemetry convierte en alerta.
+5. `PhenologyContextFacade` expone el frío, el índice de vecería y el potencial floral a Telemetry, Thinning, Settlement y Territory.
 
 A continuación, en la \autoref{fig:c4-component-phenology} se esquematiza el diagrama de componentes del Bounded Context Phenology and Historical Bearing Analytics:
 
 \begin{figure}[H]
-\caption{C4 Model - Component Level: Diagrama de Componentes de Phenology and Historical Bearing Analytics.} \label{fig:c4-component-phenology}
+\caption{C4 Model, component level: diagrama de componentes de Phenology and Historical Bearing Analytics.} \label{fig:c4-component-phenology}
 \vspace{0.25cm}
 \centering
 \includegraphics[width=\linewidth,height=0.28\textheight,keepaspectratio]{report/assets/tactical-diagrams/component-diagram-phenology.png}
-\caption*{\textit{Nota.} Descomposición de componentes de la arquitectura del Bounded Context Phenology. Elaboración propia.}
+\caption*{\textit{Nota.} Componentes del Bounded Context Phenology and Historical Bearing Analytics en el Backend API, con las aplicaciones cliente, los contextos con los que colabora y los servicios externos. Elaboración propia.}
 \end{figure}
 
 #### Bounded Context Software Architecture Code Level Diagrams 
@@ -4169,7 +4163,7 @@ En la \autoref{tab:tactical-108} se detallan los endpoints RESTful expuestos por
 \texttt{GET} & \nolinkurl{/api/v1/assistant/answers} & N/A (\texttt{?limit=}) & \texttt{AnswerHistory} \texttt{Resource} (200 OK) & Historial de respuestas con su vigencia. \\
 \texttt{GET} & \nolinkurl{/api/v1/assistant/answers/latest} & N/A (\texttt{?screen=} \texttt{\&plotId=}) & \texttt{AssistantAnswer} \texttt{Resource} (200 OK) & Última respuesta de un contexto de consulta. \\
 \texttt{GET} & \nolinkurl{/api/v1/assistant/answers/{answerId}} & N/A & \texttt{AssistantAnswer} \texttt{Resource} (200 OK) & Respuesta guardada con su vigencia actual. \\
-\texttt{GET} & \nolinkurl{/api/v1/assistant/daily-summary} & N/A (\texttt{?plotId=}) & \texttt{AssistantDailySummary} \texttt{Resource} (200 OK) & Resumen diario con exactamente tres hechos. \\
+\texttt{GET} & \nolinkurl{/api/v1/assistant/daily-summary} & N/A (\texttt{?plotId=}) & \texttt{AssistantDaily} \texttt{Summary} \texttt{Resource} (200 OK) & Resumen diario con exactamente tres hechos. \\
 \end{longtable}
 \endgroup
 
@@ -4369,14 +4363,14 @@ WHERE status IN ('SAMPLING_IN_PROGRESS', 'PRESCRIBED');
 ##### Descomposición de componentes por capa
 &nbsp;
 
-En la \autoref{tab:tactical-113} se esquematiza la distribución arquitectónica de componentes internos y tecnologías empleadas por cada nivel conceptual:
+En la \autoref{tab:tactical-113} se esquematiza la distribución de los componentes internos y las tecnologías empleadas en cada capa:
 
 
 \begingroup
 \small
 \renewcommand{\arraystretch}{1.08}
 \linespread{1.0}\selectfont
-\begin{longtable}{p{0.11\textwidth} p{0.24\textwidth} p{0.44\textwidth} p{0.10\textwidth}}
+\begin{longtable}{p{0.11\textwidth} p{0.30\textwidth} p{0.38\textwidth} p{0.10\textwidth}}
 \caption{Descomposición de componentes arquitectónicos por capa en Crop Load Regulation and Thinning Advisory.} \label{tab:tactical-113} \\
 \hline
 \textbf{Architectural Layer} & \textbf{Main Component(s)} & \textbf{Architectural Responsibility} & \textbf{Key Technologies} \\
@@ -4391,31 +4385,30 @@ En la \autoref{tab:tactical-113} se esquematiza la distribución arquitectónica
 \hline
 \multicolumn{4}{l}{\footnotesize\textit{Nota.} Elaboración propia.} \\
 \endlastfoot
-Interface & \texttt{PlotSampling} \texttt{Controller}; \texttt{PlotThinningPrescriptionController}; \texttt{ThinningExecutionController} & Endpoints REST para ingesta de muestreo de campo, consulta de prescripciones y confirmación de aclareo. & Spring MVC, Jakarta Validation \\
-Application & \texttt{CropLoad} \texttt{CommandService}; \texttt{CropLoadQueryService} & Orquestación de comandos de muestreo y aclareo, consultas de prescripciones y resúmenes muestrales. & Spring \texttt{@Transactional}, \texttt{@Service} \\
-Domain & \texttt{FruitThinning} \texttt{PrescriptionRepository}; \texttt{CropLoadBalancingCalculatorService}; \texttt{FieldSamplingDeduplicator} & Contrato de persistencia (puerto de dominio), cálculo de carga admisible y deduplicación de lotes offline. & Java puro / DDD \\
-Infrastructure & \texttt{JpaFruitThinning} \texttt{PrescriptionRepositoryAdapter}; \texttt{SamplingSyncWorkManager}; \texttt{SpringDomainEventPublisher} & Persistencia JPA en PostgreSQL, sincronización en background en clientes móviles y publicación de eventos. & Spring Data JPA, WorkManager, SQLite \\
+Interface & \texttt{Field\allowbreak{}Sampling\allowbreak{}Controller}; \texttt{Plot\allowbreak{}Sampling\allowbreak{}Collection\allowbreak{}Controller}; \texttt{Thinning\allowbreak{}Prescription\allowbreak{}Controller}; \texttt{Thinning\allowbreak{}Event\allowbreak{}Controller}; \texttt{Thinning\allowbreak{}Execution\allowbreak{}Controller} & Rondas de muestreo con la muestra de frutos opcional, resúmenes, prescripciones, eventos y confirmación de la ejecución. & Spring MVC, Jakarta Validation \\
+Application & \texttt{Fruit\allowbreak{}Thinning\allowbreak{}Prescription\allowbreak{}Command\allowbreak{}Service}; \texttt{Confirm\allowbreak{}Thinning\allowbreak{}Execution\allowbreak{}Command\allowbreak{}Service}; \texttt{Sampling\allowbreak{}Round\allowbreak{}Completed\allowbreak{}Event\allowbreak{}Handler}; \texttt{Campaign\allowbreak{}Harvest\allowbreak{}Settled\allowbreak{}Event\allowbreak{}Handler}; \texttt{Thinning Query Services}; \texttt{Prescription\allowbreak{}Access\allowbreak{}Policy} & Registro de rondas y emisión de la prescripción, confirmación de la ejecución contra la ventana biológica y consultas de estados, resúmenes y proyecciones. & Spring \texttt{@Service}, eventos de Spring \\
+Domain & \texttt{Sampling\allowbreak{}Round}; \texttt{Fruit\allowbreak{}Thinning\allowbreak{}Prescription}; \texttt{Crop\allowbreak{}Load\allowbreak{}Balancing\allowbreak{}Calculator\allowbreak{}Service}; \texttt{Field\allowbreak{}Sampling\allowbreak{}Deduplicator}; \texttt{Sampling\allowbreak{}Coverage\allowbreak{}Evaluator}; \texttt{Caliber\allowbreak{}Model\allowbreak{}Fitting\allowbreak{}Service}; \texttt{Caliber\allowbreak{}Projection\allowbreak{}Service}; \texttt{Yield\allowbreak{}Estimation\allowbreak{}Service} & Agregados de ronda y prescripción, carga sostenible, deduplicación y cobertura del muestreo, y estimación de rendimiento y calibre. & Java / DDD \\
+Infrastructure & \texttt{External\allowbreak{}Orchard\allowbreak{}Service}; \texttt{External\allowbreak{}Phenology\allowbreak{}Service}; \texttt{Thinning\allowbreak{}Context\allowbreak{}Facade} & Lecturas de parcela, potencial floral y ventana biológica, y fachada de carga, muestreos, calibre y ejecución. & Spring Data JPA \\
 \end{longtable}
 \endgroup
 
 ##### Flujo de comunicación y conectividad
 &nbsp;
 
-1. El agricultor registra muestras de brotes sin conexión en el contenedor de la aplicación cliente móvil (persistidas en Room/sqflite).
-2. Al recuperar conectividad, `SamplingSyncWorkManager` despacha `POST` \nolinkurl{/api/v1/plots/{plotId}/samplings} con cabecera `Idempotency-Key` hacia `PlotSamplingController`.
-3. `PlotSamplingController` delega el procesamiento en `CropLoadCommandService`, mientras que las consultas de prescripciones y resúmenes muestrales son atendidas por `CropLoadQueryService`.
-4. `CropLoadCommandService` invoca `FieldSamplingDeduplicator` para filtrar duplicados y persiste los registros en `FruitThinning` `PrescriptionRepository`.
-5. Si el muestreo alcanza suficiencia estadística ($N \ge 5$), `CropLoadCommandService` invoca `CropLoadBalancingCalculatorService` y publica `ThinningPrescribedEvent` vía `SpringDomainEventPublisher`. Si detecta riesgo de sobrecarga, emite alerta hacia *Cooperative Operations*.
-6. El productor confirma el aclareo mediante `POST` \nolinkurl{/api/v1/thinning-prescriptions/{id}/execution-confirmations}; `ThinningExecutionController` delega en `CropLoadCommandService`, el cual actualiza la prescripción a `EXECUTED` en el repositorio y emite `ThinningExecutedEvent`.
+1. La aplicación Android envía la ronda con `POST` \nolinkurl{/api/v1/plots/{plotId}/samplings} hacia `FieldSamplingController`.
+2. `FruitThinningPrescriptionCommandService` descarta duplicados con `FieldSamplingDeduplicator`, evalúa la cobertura y, si incluye muestra de frutos, el calibre.
+3. Al completarse la ronda se publica `SamplingRoundCompleted`; su manejador calcula la carga sostenible con `CropLoadBalancingCalculatorService` y emite la prescripción con el potencial floral que entrega `ExternalPhenologyService`.
+4. El productor confirma el aclareo y `ConfirmThinningExecutionCommandService` lo valida contra la ventana biológica y publica `ThinningExecutionConfirmed`, que consumen Settlement y Territory.
+5. Cuando Settlement cierra la campaña, `CampaignHarvestSettledEventHandler` recibe `CampaignHarvestSettled`; `ThinningContextFacade` expone carga, muestreos y calibre a Settlement y Territory.
 
-A continuación, en la \autoref{fig:c4-component-crop-load} se esquematiza el diagrama de componentes del Bounded Context Crop Load Regulation:
+A continuación, en la \autoref{fig:c4-component-crop-load} se esquematiza el diagrama de componentes del Bounded Context Crop Load Regulation and Thinning Advisory:
 
 \begin{figure}[H]
-\caption{C4 Model - Component Level: Diagrama de Componentes de Crop Load Regulation.} \label{fig:c4-component-crop-load}
+\caption{C4 Model, component level: diagrama de componentes de Crop Load Regulation and Thinning Advisory.} \label{fig:c4-component-crop-load}
 \vspace{0.25cm}
 \centering
 \includegraphics[width=\linewidth,height=0.28\textheight,keepaspectratio]{report/assets/tactical-diagrams/component-diagram-crop-load.png}
-\caption*{\textit{Nota.} Descomposición de componentes de la arquitectura del Bounded Context Crop Load Regulation. Elaboración propia.}
+\caption*{\textit{Nota.} Componentes del Bounded Context Crop Load Regulation and Thinning Advisory en el Backend API, con las aplicaciones cliente, los contextos con los que colabora y los servicios externos. Elaboración propia.}
 \end{figure}
 
 #### Bounded Context Software Architecture Code Level Diagrams 
@@ -4945,14 +4938,14 @@ CREATE INDEX idx_coop_manager
 ##### Descomposición de componentes por capa
 &nbsp;
 
-En la \autoref{tab:tactical-127} se esquematiza la distribución arquitectónica de componentes internos y tecnologías empleadas por cada nivel conceptual:
+En la \autoref{tab:tactical-127} se esquematiza la distribución de los componentes internos y las tecnologías empleadas en cada capa:
 
 
 \begingroup
 \small
 \renewcommand{\arraystretch}{1.08}
 \linespread{1.0}\selectfont
-\begin{longtable}{p{0.11\textwidth} p{0.24\textwidth} p{0.44\textwidth} p{0.10\textwidth}}
+\begin{longtable}{p{0.11\textwidth} p{0.30\textwidth} p{0.38\textwidth} p{0.10\textwidth}}
 \caption{Descomposición de componentes arquitectónicos por capa en Cooperative Operations and Territorial Intelligence.} \label{tab:tactical-127} \\
 \hline
 \textbf{Architectural Layer} & \textbf{Main Component(s)} & \textbf{Architectural Responsibility} & \textbf{Key Technologies} \\
@@ -4967,30 +4960,30 @@ En la \autoref{tab:tactical-127} se esquematiza la distribución arquitectónica
 \hline
 \multicolumn{4}{l}{\footnotesize\textit{Nota.} Elaboración propia.} \\
 \endlastfoot
-Interface & \texttt{CooperativeMember} \texttt{Controller}; \texttt{CooperativeIntakeController}; \texttt{CooperativeRiskController} & API REST para padrón de socios, proyección de acopio y semáforo de riesgo territorial. & Spring MVC, Jakarta Validation \\
-Application & \texttt{Cooperative} \texttt{CommandService}; \texttt{CooperativeQueryService} & Orquestación de comandos de afiliación y evaluación de riesgos, y consultas de padrón, acopio y semáforo. & Spring \texttt{@Transactional}, \texttt{@Service} \\
-Domain & \texttt{Cooperative} \texttt{Repository}; \texttt{TerritorialRiskAggregationService}; \texttt{YieldAggregationDomainService} & Contrato de persistencia (puerto de dominio), agregación de riesgo bioclimático y proyección de rendimiento. & Java puro / DDD \\
-Infrastructure & \texttt{JpaCooperative} \texttt{RepositoryAdapter}; \texttt{SpringDomainEventPublisher} & Persistencia JPA en PostgreSQL y despacho de eventos de dominio de riesgo territorial. & Spring Data JPA, Spring Events \\
+Interface & \texttt{Sector\allowbreak{}Zone\allowbreak{}Controller}; \texttt{Plot\allowbreak{}Sector\allowbreak{}Assignment\allowbreak{}Controller}; \texttt{Cooperative\allowbreak{}Member\allowbreak{}Controller}; \texttt{Member\allowbreak{}Plot\allowbreak{}Controller}; \texttt{Sector\allowbreak{}Alert\allowbreak{}Controller}; \texttt{Intake\allowbreak{}Forecast\allowbreak{}Controller}; \texttt{Caliber\allowbreak{}Range\allowbreak{}Controller} & Sectores y asignación de parcelas, socios y parcelas socias con su expediente, alertas de sector, proyección de acopio y rangos de calibre. & Spring MVC, Jakarta Validation \\
+Application & \texttt{Sector\allowbreak{}Zone\allowbreak{}Command\allowbreak{}Service}; \texttt{Plot\allowbreak{}Sector\allowbreak{}Assignment\allowbreak{}Command\allowbreak{}Service}; \texttt{Sector\allowbreak{}Alert\allowbreak{}Command\allowbreak{}Service}; \texttt{Caliber\allowbreak{}Range\allowbreak{}Set\allowbreak{}Command\allowbreak{}Service}; \texttt{Territory Query Services}; \texttt{License\allowbreak{}Access\allowbreak{}Policy}; \texttt{Reevaluate\allowbreak{}Sector\allowbreak{}Alerts\allowbreak{}On\allowbreak{}Plot\allowbreak{}Risk\allowbreak{}Changed\allowbreak{}Handler}; \texttt{Sector\allowbreak{}Alert\allowbreak{}Scheduler} & Gestión de sectores, alertas y rangos de calibre, lecturas limitadas a los socios patrocinados con consentimiento y reevaluación de alertas por eventos y de forma programada. & Spring \texttt{@Service}, \texttt{@Scheduled} \\
+Domain & \texttt{Sector\allowbreak{}Zone}; \texttt{Plot\allowbreak{}Sector\allowbreak{}Assignment}; \texttt{Sector\allowbreak{}Alert}; \texttt{Caliber\allowbreak{}Range\allowbreak{}Set}; \texttt{Territorial\allowbreak{}Risk\allowbreak{}Aggregation\allowbreak{}Service}; \texttt{Yield\allowbreak{}Aggregation\allowbreak{}Domain\allowbreak{}Service}; \texttt{Sector\allowbreak{}Alert\allowbreak{}Policy} & Agregados de sector, asignación, alerta y rangos de calibre; agregación del riesgo territorial y del acopio con confianza graduada. & Java / DDD \\
+Infrastructure & \texttt{External\allowbreak{}Iam\allowbreak{}Service}; \texttt{External\allowbreak{}Profile\allowbreak{}Service}; \texttt{External\allowbreak{}Subscription\allowbreak{}Service}; \texttt{External\allowbreak{}Orchard\allowbreak{}Service}; \texttt{External\allowbreak{}Telemetry\allowbreak{}Service}; \texttt{External\allowbreak{}Phenology\allowbreak{}Service}; \texttt{External\allowbreak{}Thinning\allowbreak{}Service}; \texttt{External\allowbreak{}Settlement\allowbreak{}Service} & Lecturas de los ocho contextos de los que depende la vista del gestor, siempre de solo lectura. & Spring Data JPA \\
 \end{longtable}
 \endgroup
 
 ##### Flujo de comunicación y conectividad
 &nbsp;
 
-1. El gestor técnico consulta el semáforo territorial desde la aplicación móvil o portal enviando `GET .../territorial-risk?latitude=-18.05&longitude=-70.25` hacia `CooperativeRiskController`.
-2. `CooperativeRiskController` delega la consulta en `CooperativeQueryService` (mientras que los comandos de afiliación, suspensión y evaluación formal de riesgo son atendidos por `CooperativeCommandService`).
-3. `CooperativeQueryService` consulta `Cooperative` `Repository` e interactúa con el servicio de dominio `TerritorialRiskAggregationService` para consolidar alertas de heladas y sobrecarga por sector agroclimático (*Sector Valle Bajo*, *Sector Costa*, *Sector Litoral*).
-4. Se retorna `TerritorialRiskResource` resaltando el nivel de riesgo por cuadrante operativo.
-5. Para proyecciones de cosecha temprana, `CooperativeQueryService` invoca `YieldAggregationDomainService` exponiendo las toneladas estimadas a través de `CooperativeIntakeController`.
+1. La aplicación multiplataforma del gestor consulta `GET` \nolinkurl{/api/v1/member-plots} o \nolinkurl{/api/v1/intake-forecasts/{campaignYear}}.
+2. `LicenseAccessPolicy` resuelve la licencia del gestor mediante `ExternalSubscriptionService` y limita la lectura a los socios patrocinados con consentimiento registrado.
+3. Las consultas leen parcelas, alertas, carga, muestreos, calibre y expedientes mediante los servicios ACL y los agregan con `TerritorialRiskAggregationService` y `YieldAggregationDomainService`.
+4. El gestor crea sectores, asigna parcelas y reemplaza los rangos de calibre con los servicios de comando correspondientes.
+5. Los eventos de Orchard, Telemetry y Thinning activan `ReevaluateSectorAlertsOnPlotRiskChangedHandler`, y `SectorAlertScheduler` repite la evaluación de forma programada mediante `SectorAlertCommandService`.
 
-A continuación, en la \autoref{fig:c4-component-cooperative} se esquematiza el diagrama de componentes del Bounded Context Cooperative Operations:
+A continuación, en la \autoref{fig:c4-component-cooperative} se esquematiza el diagrama de componentes del Bounded Context Cooperative Operations and Territorial Intelligence:
 
 \begin{figure}[H]
-\caption{C4 Model - Component Level: Diagrama de Componentes de Cooperative Operations.} \label{fig:c4-component-cooperative}
+\caption{C4 Model, component level: diagrama de componentes de Cooperative Operations and Territorial Intelligence.} \label{fig:c4-component-cooperative}
 \vspace{0.25cm}
 \centering
 \includegraphics[width=\linewidth,height=0.28\textheight,keepaspectratio]{report/assets/tactical-diagrams/component-diagram-cooperative.png}
-\caption*{\textit{Nota.} Descomposición de componentes de la arquitectura del Bounded Context Cooperative Operations. Elaboración propia.}
+\caption*{\textit{Nota.} Componentes del Bounded Context Cooperative Operations and Territorial Intelligence en el Backend API, con las aplicaciones cliente, los contextos con los que colabora y los servicios externos. Elaboración propia.}
 \end{figure}
 
 #### Bounded Context Software Architecture Code Level Diagrams 
@@ -5508,14 +5501,14 @@ CREATE TABLE settlement.harvest_settlements (
 ##### Descomposición de componentes por capa
 &nbsp;
 
-En la \autoref{tab:tactical-141} se esquematiza la distribución arquitectónica de componentes internos y tecnologías empleadas por cada nivel conceptual:
+En la \autoref{tab:tactical-141} se esquematiza la distribución de los componentes internos y las tecnologías empleadas en cada capa:
 
 
 \begingroup
 \small
 \renewcommand{\arraystretch}{1.08}
 \linespread{1.0}\selectfont
-\begin{longtable}{p{0.11\textwidth} p{0.24\textwidth} p{0.44\textwidth} p{0.10\textwidth}}
+\begin{longtable}{p{0.11\textwidth} p{0.30\textwidth} p{0.38\textwidth} p{0.10\textwidth}}
 \caption{Descomposición de componentes arquitectónicos por capa en Harvest Settlement and Performance Reporting.} \label{tab:tactical-141} \\
 \hline
 \textbf{Architectural Layer} & \textbf{Main Component(s)} & \textbf{Architectural Responsibility} & \textbf{Key Technologies} \\
@@ -5530,31 +5523,30 @@ En la \autoref{tab:tactical-141} se esquematiza la distribución arquitectónica
 \hline
 \multicolumn{4}{l}{\footnotesize\textit{Nota.} Elaboración propia.} \\
 \endlastfoot
-Interface & \texttt{PlotHarvest} \texttt{Settlement} \texttt{Controller}; \texttt{PlotAgronomicReportController} & API REST para liquidación anual, métricas y descarga oficial de informe colegiado vía Content Negotiation. & Spring MVC, Content Negotiation \\
-Application & \texttt{HarvestSettlement} \texttt{CommandService}; \texttt{AgronomicReportQueryService} & Orquestación de comandos de liquidación, certificación colegiada y consultas con streaming de PDF. & Spring \texttt{@Transactional}, \texttt{@Service} \\
-Domain & \texttt{AgronomicReport} \texttt{Repository}; \texttt{StabilizationCurveCalculatorService} & Contrato de persistencia (puerto de dominio) y servicio de cálculo de curva de atenuación de vecería ($ARR$). & Java puro / DDD \\
-Infrastructure & \texttt{JpaAgronomicReport} \texttt{RepositoryAdapter}; \texttt{OpenPdfAgronomicDossierAdapter}; \texttt{SpringDomainEventPublisher} & Persistencia en PostgreSQL, compilación binaria OpenPDF con hash SHA-256 y publicación de eventos. & Spring Data JPA, OpenPDF \\
+Interface & \texttt{Harvest\allowbreak{}Settlement\allowbreak{}Controller}; \texttt{Agronomic\allowbreak{}Dossier\allowbreak{}Controller}; \texttt{Agronomic\allowbreak{}Report\allowbreak{}Certification\allowbreak{}Controller}; \texttt{Dossier\allowbreak{}Verification\allowbreak{}Controller} & Liquidación de la campaña, descarga y certificación de expedientes y verificación de un expediente sellado. & Spring MVC, Jakarta Validation \\
+Application & \texttt{Harvest\allowbreak{}Settlement\allowbreak{}Command\allowbreak{}Service}; \texttt{Seal\allowbreak{}Agronomic\allowbreak{}Dossier\allowbreak{}Command\allowbreak{}Service}; \texttt{Certify\allowbreak{}Agronomic\allowbreak{}Dossier\allowbreak{}Command\allowbreak{}Service}; \texttt{Thinning\allowbreak{}Execution\allowbreak{}Confirmed\allowbreak{}Event\allowbreak{}Handler}; \texttt{Settlement Query Services} & Liquidación con aceituna verde, negra y de descarte, sellado y certificación de expedientes, registro de la ejecución del aclareo y consultas de liquidaciones y expedientes. & Spring \texttt{@Service}, eventos de Spring \\
+Domain & \texttt{Agronomic\allowbreak{}Report}; \texttt{Sealed\allowbreak{}Dossier}; \texttt{Certified\allowbreak{}Dossier}; \texttt{Receipt\allowbreak{}Counter}; \texttt{Stabilization\allowbreak{}Curve\allowbreak{}Calculator\allowbreak{}Service}; \texttt{Cryptographic\allowbreak{}Hash\allowbreak{}Service} & Agregados de reporte, expediente y recibos, curva de estabilización y hash criptográfico del expediente. & Java / DDD \\
+Infrastructure & \texttt{Open\allowbreak{}Pdf\allowbreak{}Agronomic\allowbreak{}Dossier\allowbreak{}Adapter}; \texttt{Open\allowbreak{}Pdf\allowbreak{}Provisional\allowbreak{}Dossier\allowbreak{}Adapter}; \texttt{Open\allowbreak{}Pdf\allowbreak{}Sealed\allowbreak{}Dossier\allowbreak{}Adapter}; \texttt{External\allowbreak{}Orchard\allowbreak{}Service}; \texttt{External\allowbreak{}Phenology\allowbreak{}Service}; \texttt{External\allowbreak{}Profile\allowbreak{}Service}; \texttt{External\allowbreak{}Telemetry\allowbreak{}Service}; \texttt{External\allowbreak{}Thinning\allowbreak{}Service}; \texttt{Settlement\allowbreak{}Context\allowbreak{}Facade} & Generación de los PDF, lecturas de cinco contextos y fachada de liquidaciones y expedientes provisionales. & OpenPDF, Spring Data JPA \\
 \end{longtable}
 \endgroup
 
 ##### Flujo de comunicación y conectividad
 &nbsp;
 
-1. El productor asienta la cosecha anual enviando `POST` \nolinkurl{/api/v1/plots/{plotId}/harvest-settlements} desde la aplicación cliente móvil hacia `PlotHarvestSettlementController`.
-2. `PlotHarvestSettlementController` delega el comando `SettleCampaignHarvestCommand` en `HarvestSettlement` `CommandService`.
-3. `HarvestSettlement` `CommandService` carga el reporte desde `AgronomicReportRepository`, valida las reglas y delega en `StabilizationCurveCalculatorService` la actualización de la varianza interanual y la tasa de atenuación de vecería ($ARR$).
-4. Se persiste el cierre mediante `AgronomicReportRepository` y se despacha `CampaignHarvestSettledEvent` vía `SpringDomainEventPublisher` hacia *Phenology*.
-5. Ante la solicitud `POST` \nolinkurl{/api/v1/plots/{plotId}/certifications}, `HarvestSettlement` `CommandService` compila el expediente colegiado, estampa la firma con `OpenPdfAgronomicDossierAdapter`, genera el hash SHA-256 inmutable y emite `AgronomicDossierGeneratedEvent`.
-6. Ante `GET` \nolinkurl{/api/v1/plots/{plotId}/agronomic-dossiers/{campaignYear}} con cabecera `Accept: application/pdf`, `AgronomicReportQueryService` consulta `AgronomicReportRepository` y delega en `OpenPdfAgronomicDossierAdapter` transmitiendo el binario inmutable del informe oficial en streaming directo con hash SHA-256.
+1. La aplicación Android envía `POST` \nolinkurl{/api/v1/plots/{plotId}/harvest-settlements} con la aceituna verde, negra y de descarte.
+2. `HarvestSettlementCommandService` lee la parcela, el productor y el historial mediante los servicios ACL y calcula la curva con `StabilizationCurveCalculatorService`.
+3. Guarda la liquidación y publica `CampaignHarvestSettled`, que consume Thinning; a su vez, `ThinningExecutionConfirmedEventHandler` registra cada aclareo confirmado.
+4. Al pedir el expediente en \nolinkurl{/api/v1/plots/{plotId}/agronomic-dossiers}, `SealAgronomicDossierCommandService` lo genera con OpenPDF y lo sella con `CryptographicHashService`.
+5. `DossierVerificationController` permite verificar un expediente sellado, y `SettlementContextFacade` entrega a Territory el expediente provisional de las parcelas socias.
 
 A continuación, en la \autoref{fig:c4-component-settlement} se esquematiza el diagrama de componentes del Bounded Context Harvest Settlement and Performance Reporting:
 
 \begin{figure}[H]
-\caption{C4 Model - Component Level: Diagrama de Componentes de Harvest Settlement and Performance Reporting.} \label{fig:c4-component-settlement}
+\caption{C4 Model, component level: diagrama de componentes de Harvest Settlement and Performance Reporting.} \label{fig:c4-component-settlement}
 \vspace{0.25cm}
 \centering
 \includegraphics[width=\linewidth,height=0.28\textheight,keepaspectratio]{report/assets/tactical-diagrams/component-diagram-settlement.png}
-\caption*{\textit{Nota.} Descomposición de componentes de la arquitectura del Bounded Context Harvest Settlement. Elaboración propia.}
+\caption*{\textit{Nota.} Componentes del Bounded Context Harvest Settlement and Performance Reporting en el Backend API, con las aplicaciones cliente, los contextos con los que colabora y los servicios externos. Elaboración propia.}
 \end{figure}
 
 #### Bounded Context Software Architecture Code Level Diagrams 
