@@ -7,7 +7,7 @@ El curso contribuye al cumplimiento del Student Outcome ABET:
 **Criterio:** La capacidad de adquirir y aplicar nuevos conocimientos según sea 
 necesario, utilizando estrategias de aprendizaje apropiadas.
 
-En el siguiente cuadro se describe las acciones realizadas y enunciados de conclusiones 
+En el siguiente cuadro se describen las acciones realizadas y enunciados de conclusiones 
 por parte del grupo, que permiten sustentar el haber alcanzado el logro del ABET – 
 EAC - Student Outcome 7.
 
