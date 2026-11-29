@@ -75,7 +75,7 @@ Trinidad León, Jahat Jassiel & trinity-bytes & C & \textbf{L} & \textbf{L} & C 
 #### Sprint Backlog 3
 &nbsp;
 
-El objetivo central del Sprint Backlog 3 es atender las mejoras identificadas en las evaluaciones heurísticas de las aplicaciones móviles durante las entrevistas de validación. Para ello, se comprometen 19 ítems de trabajo (73 Story Points), conformados por 12 Historias de Usuario (US) y 7 Technical Stories (TS) cuyos escenarios se actualizaron a partir de esas evaluaciones, entre ellas la nueva configuración de rangos de calibre de la cooperativa (US55 y TS108). Los ítems se descomponen en 23 tareas técnicas distribuidas entre la aplicación del productor, la aplicación del gestor técnico y los servicios web. Como la mayoría de estas tareas son correcciones y ajustes sobre funcionalidades ya implementadas, su tiempo estimado es menor que el de las tareas de los sprints anteriores.
+El objetivo central del Sprint Backlog 3 es atender las mejoras identificadas en las evaluaciones heurísticas de las aplicaciones móviles durante las entrevistas de validación. Para ello, se comprometen 19 ítems de trabajo (73 Story Points), conformados por 12 Historias de Usuario (US) y 7 Technical Stories (TS). Dos de ellos son incorporaciones nuevas del Product Backlog, la configuración de rangos de calibre de la cooperativa (US55 y TS108, 5 Story Points); los 17 restantes (68 Story Points) se retomaron de los Sprints 1 y 2, y sus escenarios se actualizaron a partir de esas evaluaciones. Los Story Points corresponden a la estimación original de cada ítem en el Product Backlog, donde los ítems retomados conservan el sprint de su primera entrega (\autoref{tab:product-backlog}). Los ítems se descomponen en 23 tareas técnicas distribuidas entre la aplicación del productor, la aplicación del gestor técnico y los servicios web. Como la mayoría de estas tareas son correcciones y ajustes sobre funcionalidades ya implementadas, su tiempo estimado es menor que el de las tareas de los sprints anteriores.
 
 En la \autoref{tab:sprint-backlog-3} se expone el detalle de las 23 tareas técnicas, con su estimación, responsable y estado. El Sprint Backlog, distribuido a través de las columnas de flujo ágil \textit{Goal}, \textit{Stories}, \textit{To-Do}, \textit{In process}, \textit{To Review} y \textit{Done}, se encuentra registrado y disponible en el tablero oficial de gestión ágil de ArcadiaDevs en Trello, accesible mediante el siguiente enlace: \url{https://tinyurl.com/1acc0238-sb3}.
 
@@ -757,7 +757,7 @@ La aplicación del gestor técnico sigue el mismo esquema. En la consola de Fire
 \caption*{\textit{Nota.} Captura de la consola de Firebase App Distribution; se ocultó el correo de contacto. Elaboración propia.}
 \end{figure}
 
-Desde el dispositivo de un verificador, la aplicación del gestor técnico (paquete `pe.edu.upc.viora.gestor`) muestra la versión más reciente disponible para su descarga (\autoref{fig:deploy-flutter-tester-s3}).
+Desde el dispositivo de un verificador, la aplicación del gestor técnico (paquete \mbox{\texttt{pe.edu.upc.viora.gestor}}) muestra la versión más reciente disponible para su descarga (\autoref{fig:deploy-flutter-tester-s3}).
 
 \begin{figure}[H]
 \caption{Versión más reciente de la aplicación del gestor técnico en Firebase App Tester.} \label{fig:deploy-flutter-tester-s3}

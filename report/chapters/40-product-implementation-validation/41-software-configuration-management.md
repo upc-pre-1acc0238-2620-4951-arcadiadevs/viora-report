@@ -359,7 +359,7 @@ El componente `viora-telemetry-simulator` se despliega como un servicio en segun
 
 La solución móvil de Viora comprende tanto el cliente móvil nativo custodiado en `viora-mobile-android` (Kotlin, Jetpack Compose y Android SDK 37) como el cliente móvil multiplataforma en `viora-mobile-flutter` (Dart y motor Flutter). Para posibilitar la evaluación del software en dispositivos físicos de prueba conforme a los requisitos del curso y a la topología modelada en la \autoref{fig:c4-deployment-ch4}, el equipo utiliza Firebase App Distribution como canal corporativo centralizado de distribución continua.
 
-\noindent \textbf{Selección técnica de la variante de compilación (*Build Variant*):}
+\noindent \textbf{Selección técnica de la variante de compilación (\textit{Build Variant}):}
 
 Para la distribución a través de Firebase se selecciona la variante `release` (`app-release.apk`). A diferencia de la variante `debug` (que se compila con la depuración activa, apunta por defecto al backend local del emulador y admite tráfico en texto plano solo hacia `10.0.2.2` y `localhost`), la variante `release`:
 
@@ -373,7 +373,7 @@ Para la distribución a través de Firebase se selecciona la variante `release` 
 
 El `versionName` de la aplicación sigue el versionamiento semántico y coincide con la etiqueta de la *release* de GitFlow (`1.0.0`, `1.0.1`, etc., sin el prefijo «v»), mientras que el `versionCode` aumenta en uno con cada versión distribuida (10 para la 1.0.0 y 11 para la 1.0.1), porque Android solo acepta como actualización un paquete con un código mayor al instalado.
 
-\noindent \textbf{Gestión de firma criptográfica (*Signing Config*):}
+\noindent \textbf{Gestión de firma criptográfica (\textit{Signing Config}):}
 
 La compilación `release` se firma digitalmente con un almacén de claves PKCS12 (`viora-release.jks`) generado con `keytool` (RSA de 4096 bits, validez de 10 000 días, alias `viora`). El almacén se conserva fuera del repositorio, y el archivo `keystore.properties`, que guarda su ruta y credenciales en cada estación de trabajo, está excluido del control de versiones mediante `.gitignore`. El script `app/build.gradle.kts` toma la configuración de firma de `keystore.properties` o, en el pipeline, de variables de entorno; si no encuentra ninguna, la compilación `release` queda sin firmar en lugar de fallar, de modo que el resto del equipo puede compilar sin la clave. Conservar siempre la misma clave es indispensable: Android solo instala una versión nueva sobre la anterior si ambas llevan la misma firma.
 
@@ -385,7 +385,9 @@ Para el pipeline, el almacén de claves se codifica en Base64 y se guarda, junto
 * `ANDROID_STORE_PASSWORD`: contraseña del almacén de claves.
 * `FIREBASE_SERVICE_ACCOUNT_KEY`: clave JSON de la cuenta de servicio de Google Cloud con el rol *Firebase App Distribution Admin*.
 * `VIORA_MAPBOX_PUBLIC_TOKEN`: token público de Mapbox, que el mapa necesita en tiempo de compilación.
-* Variable `FIREBASE_APP_ID`: identificador de la aplicación en Firebase (`1:1085458528165:android:956ca686ddeaa2f2b95a4c`); al no ser un dato sensible se guarda como variable y no como secreto.
+* Variable `FIREBASE_APP_ID`: identificador de la aplicación en Firebase; al no ser un dato sensible se guarda como variable y no como secreto. Su valor es el siguiente:
+
+  `1:1085458528165:android:956ca686ddeaa2f2b95a4c`
 
 \noindent \textbf{Pipeline automatizado de distribución en GitHub Actions:}
 
@@ -398,7 +400,11 @@ El despliegue hacia Firebase App Distribution se ejecuta mediante el flujo `.git
 5. **Compilación y firma:** ejecuta `./gradlew :app:assembleRelease`; Gradle alinea y firma el APK con la configuración alimentada por los secretos y le inyecta el token público de Mapbox, por lo que no se requieren pasos manuales de `zipalign` ni `apksigner`.
 6. **Verificación de la firma:** valida el APK con `apksigner verify --print-certs`.
 7. **Conservación del artefacto:** guarda el `app-release.apk` como artefacto de la ejecución durante 30 días.
-8. **Carga y publicación en Firebase:** utiliza la herramienta oficial `firebase-tools` (`appdistribution:distribute`), autenticada con la cuenta de servicio (`FIREBASE_SERVICE_ACCOUNT_KEY`), para publicar el APK en el grupo `arcadiadevs-internal` con las notas de versión (las indicadas manualmente o el mensaje del último *commit*).
+8. **Carga y publicación en Firebase:** utiliza la herramienta oficial `firebase-tools`, autenticada con la cuenta de servicio (`FIREBASE_SERVICE_ACCOUNT_KEY`), y ejecuta el siguiente comando:
+
+   `appdistribution:distribute`
+
+   Con él publica el APK en el grupo `arcadiadevs-internal` con las notas de versión (las indicadas manualmente o el mensaje del último *commit*).
 9. **Limpieza:** elimina del ejecutor el keystore y la clave de la cuenta de servicio, incluso si algún paso anterior falla.
 
 \noindent \textbf{Distribución del cliente multiplataforma Flutter:}

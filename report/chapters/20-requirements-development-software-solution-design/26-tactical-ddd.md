@@ -214,9 +214,9 @@ En la \autoref{tab:tactical-6} se detallan los endpoints RESTful expuestos por l
 \texttt{PUT} & \nolinkurl{/api/v1/auth/password-reset-tokens/{token}} & \texttt{ResetPassword} \texttt{Request} & \texttt{204 No Content} & Restablecimiento de contraseña con token efímero. \\
 \texttt{GET} & \nolinkurl{/api/v1/auth/password-reset-tokens/{token}} & N/A & \texttt{204 No Content} & Comprobación de vigencia del enlace sin consumirlo. \\
 \texttt{POST} & \nolinkurl{/api/v1/auth/sign-out} & \texttt{SignOutRequest} & \texttt{204 No Content} & Cierre de sesión con revocación del token de refresco. \\
-\texttt{POST} & \nolinkurl{/api/v1/auth/account-deletions} & \texttt{DeleteAccountRequest} & \texttt{204 No Content} & Eliminación definitiva de la cuenta con confirmación de contraseña. \\
-\texttt{POST} & \nolinkurl{/api/v1/auth/email-verifications} & \texttt{VerifyEmailRequest} & Sesión del usuario (200 OK) & Activación de la cuenta con el código enviado al correo. \\
-\texttt{POST} & \nolinkurl{/api/v1/auth/email-verification-codes} & \texttt{ResendVerificationCodeRequest} & \texttt{202 Accepted} & Reenvío del código de verificación sin revelar si el correo existe. \\
+\texttt{POST} & \nolinkurl{/api/v1/auth/account-deletions} & \texttt{DeleteAccount} \texttt{Request} & \texttt{204 No Content} & Eliminación definitiva de la cuenta con confirmación de contraseña. \\
+\texttt{POST} & \nolinkurl{/api/v1/auth/email-verifications} & \texttt{VerifyEmail} \texttt{Request} & Sesión del usuario (200 OK) & Activación de la cuenta con el código enviado al correo. \\
+\texttt{POST} & \nolinkurl{/api/v1/auth/email-verification-codes} & \texttt{Resend} \texttt{Verification} \texttt{CodeRequest} & \texttt{202 Accepted} & Reenvío del código de verificación sin revelar si el correo existe. \\
 \end{longtable}
 \endgroup
 
@@ -669,7 +669,7 @@ En la \autoref{tab:tactical-17} se detallan los endpoints RESTful expuestos por 
 \multicolumn{5}{l}{\footnotesize\textit{Nota.} Elaboración propia.} \\
 \endlastfoot
 \texttt{POST} & \nolinkurl{/api/v1/profiles} & \texttt{CreateProfile} \texttt{Request} & \texttt{UserProfile} \texttt{Resource} (201 Created) & Alta inicial de perfil civil para el usuario autenticado. \\
-\texttt{GET} & \nolinkurl{/api/v1/profiles/{userId}} & N/A & \texttt{UserProfile} \texttt{Resource} (200 OK) & Consulta de perfil por identificador de usuario con control de titularidad (*Owner Check*). \\
+\texttt{GET} & \nolinkurl{/api/v1/profiles/{userId}} & N/A & \texttt{UserProfile} \texttt{Resource} (200 OK) & Consulta de perfil por identificador de usuario con control de titularidad (\textit{Owner Check}). \\
 \texttt{PUT} & \nolinkurl{/api/v1/profiles/{userId}} & \texttt{UpdateProfile} \texttt{Request} & \texttt{UserProfile} \texttt{Resource} (200 OK) & Actualización completa de datos personales y teléfono con validación E.164. \\
 \texttt{PATCH} & \nolinkurl{/api/v1/profiles/{userId}} & \texttt{UpdateContact} \texttt{ProfileRequest} & \texttt{UserProfile} \texttt{Resource} (200 OK) & Actualización parcial de datos de contacto y teléfono con validación E.164. \\
 \end{longtable}
@@ -4169,7 +4169,7 @@ En la \autoref{tab:tactical-108} se detallan los endpoints RESTful expuestos por
 \texttt{GET} & \nolinkurl{/api/v1/assistant/answers} & N/A (\texttt{?limit=}) & \texttt{AnswerHistory} \texttt{Resource} (200 OK) & Historial de respuestas con su vigencia. \\
 \texttt{GET} & \nolinkurl{/api/v1/assistant/answers/latest} & N/A (\texttt{?screen=} \texttt{\&plotId=}) & \texttt{AssistantAnswer} \texttt{Resource} (200 OK) & Última respuesta de un contexto de consulta. \\
 \texttt{GET} & \nolinkurl{/api/v1/assistant/answers/{answerId}} & N/A & \texttt{AssistantAnswer} \texttt{Resource} (200 OK) & Respuesta guardada con su vigencia actual. \\
-\texttt{GET} & \nolinkurl{/api/v1/assistant/daily-summary} & N/A (\texttt{?plotId=}) & \texttt{AssistantDailySummary} \texttt{Resource} (200 OK) & Resumen diario con exactamente tres hechos. \\
+\texttt{GET} & \nolinkurl{/api/v1/assistant/daily-summary} & N/A (\texttt{?plotId=}) & \texttt{AssistantDaily} \texttt{Summary} \texttt{Resource} (200 OK) & Resumen diario con exactamente tres hechos. \\
 \end{longtable}
 \endgroup
 
