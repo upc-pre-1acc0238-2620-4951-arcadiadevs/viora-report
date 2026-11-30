@@ -135,6 +135,7 @@ Los productores olivareros de la macro-región sur y las organizaciones que acop
 ### Lean UX Process
 
 #### Lean UX Problem Statements
+&nbsp;
 
 El estado actual de la gestión del cultivo del olivo en la macro-región sur del Perú se ha enfocado principalmente en productores olivareros y en las organizaciones que acopian y transforman su producción, quienes sufren la oscilación extrema de la cosecha entre años de sobreproducción de baja calidad y años de cosecha marginal, la imposibilidad de anticipar el volumen de campaña y la falta de un criterio para decidir cuánta carga debe sostener cada parcela; y se ha apoyado en flujos de trabajo basados en calendarios fijos heredados, observación visual directa y reacción posterior al daño ya visible.
 
@@ -147,6 +148,7 @@ Nuestro foco inicial serán los productores olivareros de Tacna y los gestores t
 Sabremos que estamos teniendo éxito cuando observemos que el índice de alternancia promedio de las parcelas gestionadas se reduce en al menos 0,10 puntos tras dos campañas, que al menos el 50 % de las parcelas en año ON certifica una acción de regulación de carga dentro de la ventana recomendada, que al menos el 40 % de las decisiones de riego y nutrición se sustenta en una medición y no en calendario, y que las organizaciones proyectan su volumen de acopio con un error inferior al 25 % frente al volumen realmente recibido.
 
 #### Lean UX Assumptions
+&nbsp;
 
 A continuación se enumeran las creencias resultantes de la sesión de discusión del equipo, organizadas según los cinco tipos de assumptions establecidos en Lean UX.
 
