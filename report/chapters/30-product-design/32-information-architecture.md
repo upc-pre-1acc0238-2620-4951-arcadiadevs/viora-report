@@ -4,6 +4,7 @@ En esta sección se presentan las decisiones que determinan cómo se organiza, n
 
 
 #### Organization Systems
+&nbsp;
 
 En esta sección se explica cómo se agrupa y ordena la información en las dos experiencias de Viora: el landing informativo y la aplicación móvil. Se aplicó la técnica de Content Organization Steps, que organiza el contenido en tres pasos sucesivos:
 
@@ -161,6 +162,7 @@ Alfabético & Padrón de socios de la cooperativa (US08), selección manual de s
 \endgroup
 
 #### Labeling Systems
+&nbsp;
 
 Viora utiliza etiquetas breves y consistentes que permiten anticipar el contenido o la acción de cada elemento. Se mantiene el vocabulario de las Style Guidelines y se asocia cada etiqueta con los grupos definidos en Organization Systems. Los nombres de navegación pueden agrupar varios conceptos: no es necesario convertir cada entidad del dominio en una pestaña. Las dos implementaciones móviles, Kotlin y Flutter, comparten las etiquetas y diferencian el contenido según el rol autenticado.
 
@@ -234,6 +236,7 @@ Los estados de socios, códigos y sectores también combinan texto y color. El p
 El vocabulario se localiza en español e inglés conforme a US42. Se permite explicar un término agronómico mediante un sinónimo en la ayuda, sin cambiar el nombre del mismo destino entre pantallas. Los iconos acompañan las etiquetas; las unidades, fechas y nombres de lote y campaña aportan el contexto necesario para interpretar los datos.
 
 #### SEO Tags and Meta Tags
+&nbsp;
 
 El alcance de Viora comprende una Landing Page pública, dos implementaciones de la aplicación móvil con funcionalidades por rol y un Backend API. El modelo de contenedores del AV1 no define una Web Application transaccional independiente; por ello, ese apartado del enunciado no aplica al alcance actual. Los servicios REST y las pantallas móviles no se presentan como páginas web con metadatos SEO.
 
@@ -323,6 +326,7 @@ Apple App Store & Name: “Viora” (máx. 30). Subtitle: el texto propuesto (m�
 Las restricciones de tienda se verificaron en [Google Play Console](https://support.google.com/googleplay/android-developer/answer/9859152?hl=en-GB) y [Apple Developer](https://developer.apple.com/app-store/product-page/). Los textos describen capacidades y condiciones de uso sin prometer eliminar la vecería ni completar todo muestreo en un tiempo garantizado.
 
 #### Searching Systems
+&nbsp;
 
 Viora ofrece búsqueda contextual dentro de los inventarios y registros, junto con filtros apropiados para cada consulta. No se plantea un buscador universal sobre todos los datos. Las opciones de la \autoref{tab:ia-search-systems} concretan decisiones de interfaz sobre la información requerida por las historias de usuario.
 
@@ -367,6 +371,7 @@ Se distinguen tres situaciones: “No hay registros” cuando todavía no existe
 Sin conexión, la búsqueda se limita a los datos autorizados ya almacenados en el dispositivo y a los muestreos locales. La interfaz informa esa limitación y la última actualización. No promete consultar el historial completo ni obtener resultados nuevos del servidor. El alcance offline garantizado por US24 es la captura de muestreos y su sincronización posterior; no se extiende automáticamente a cosechas, pagos o generación de prescripciones.
 
 #### Navigation Systems
+&nbsp;
 
 La navegación conecta los bloques de Organization Systems con las tareas del visitante, productor y gestor. Las dos implementaciones móviles mantienen el mismo significado de destinos y las mismas restricciones de acceso por rol. Las ocho secciones de la taxonomía organizan contenido; no obligan a mostrar ocho destinos principales.
 
