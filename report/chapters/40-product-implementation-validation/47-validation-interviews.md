@@ -446,7 +446,6 @@ No están incluidas en esta versión de la evaluación las siguientes tareas:
 \hline
 \textbf{Nivel} & \textbf{Descripción} \\ \hline
 \endhead
-\hline
 \endfoot
 1 & Problema superficial: Puede ser fácilmente superado por el usuario y ocurre con muy poca frecuencia. No necesita ser corregido a no ser que exista disponibilidad de tiempo. \\ \hline
 2 & Problema menor: Puede ocurrir un poco más frecuentemente o es un poco más difícil de superar para el usuario. Se le debe asignar una prioridad baja de cara al siguiente ciclo de desarrollo. \\ \hline
@@ -575,7 +574,6 @@ No están incluidas en esta versión de la evaluación las siguientes tareas:
 \hline
 \textbf{Nivel} & \textbf{Descripción} \\ \hline
 \endhead
-\hline
 \endfoot
 1 & Problema superficial: Puede ser fácilmente superado por el usuario y ocurre con muy poca frecuencia. No necesita ser corregido a no ser que exista disponibilidad de tiempo. \\ \hline
 2 & Problema menor: Puede ocurrir un poco más frecuentemente o es un poco más difícil de superar para el usuario. Se le debe asignar una prioridad baja de cara al siguiente ciclo de desarrollo. \\ \hline
@@ -791,7 +789,6 @@ No están incluidas en esta versión de la evaluación las siguientes tareas:
 \hline
 \textbf{Nivel} & \textbf{Descripción} \\ \hline
 \endhead
-\hline
 \endfoot
 1 & Problema superficial: Puede ser fácilmente superado por el usuario y ocurre con muy poca frecuencia. No necesita ser corregido a no ser que exista disponibilidad de tiempo. \\ \hline
 2 & Problema menor: Puede ocurrir un poco más frecuentemente o es un poco más difícil de superar para el usuario. Se le debe asignar una prioridad baja de cara al siguiente ciclo de desarrollo. \\ \hline

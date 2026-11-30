@@ -359,6 +359,7 @@ Como se evidencia en la \autoref{fig:mk-mobile-01}, la portada móvil preserva l
 \end{figure}
 
 #### Landing Page: Botón «Solicitar cotización»
+&nbsp;
 
 Esta sección documenta el botón «Solicitar cotización» del Landing Page de Viora, ubicado en la tarjeta del Plan Cooperativa (Bloque 4.2 de Organization Systems). Su diseño responde al hallazgo de la validación del landing, según el cual los gestores técnicos necesitan pedir una cotización a medida, en función del volumen de socios, antes de contratar. El botón reemplaza a «Lo quiero», que en la versión evaluada remitía a la descarga de la aplicación individual.
 
@@ -405,6 +406,7 @@ El Plan Cooperativa se ofrece «A medida, según socios y hectáreas, en soles»
 En móvil el botón ocupa el ancho de la tarjeta, sin desplazamiento horizontal, y se mantiene en la posición que ocupaba «Lo quiero», de modo que el recorrido visual no cambia.
 
 ##### Accesibilidad y tono de voz
+&nbsp;
 
 - La etiqueta describe la acción por sí sola, sin depender del color ni del ícono (Labeling Systems: «los botones describen su destino»).
 - El ícono de flecha es decorativo. El nombre accesible es «Solicitar cotización del Plan Cooperativa».

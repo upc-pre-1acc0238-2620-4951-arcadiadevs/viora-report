@@ -36,7 +36,7 @@ En la \autoref{tab:dev-environment-tools} se detalla la matriz integral de herra
 \multicolumn{4}{l}{\parbox{15.5cm}{\vspace{0.15cm} \textit{Nota.} Especificación técnica de herramientas locales y SaaS aprobadas para el equipo de desarrollo de ArcadiaDevs. Elaboración propia.}} \\
 \endlastfoot
 
-Gestión de proyectos & Trello & Gestión ágil del ciclo de vida, administración del Product Backlog priorizado (89 ítems) y tableros Kanban por Sprint. & SaaS Cloud (Freemium) \newline \url{https://trello.com} \\
+Gestión de proyectos & Trello & Gestión ágil del ciclo de vida, administración del Product Backlog priorizado (167 ítems) y tableros Kanban por Sprint. & SaaS Cloud (Freemium) \newline \url{https://trello.com} \\
 
 Gestión de proyectos & Discord & Comunicación sincrónica del equipo, coordinación técnica diaria y sesiones de pair programming. & SaaS Cloud (Freemium) \newline \url{https://discord.com} \\
 
@@ -68,7 +68,7 @@ Pruebas de software \newline (Pruebas BDD) & Cucumber JVM & Framework de pruebas
 
 Despliegue de software \newline (Alojamiento web) & Vercel & Plataforma de alojamiento en la nube con integración continua (CI/CD) para el despliegue automático del sitio web Landing Page. & PaaS Cloud (Free Tier) \newline \url{https://vercel.com} \\
 
-Despliegue de software \newline (Alojamiento de contenedores) & Render & Plataforma PaaS de despliegue para la ejecución del contenedor Dockerizado de la API RESTful de Spring Boot y el Telemetry Simulator. & PaaS Cloud (Free Tier) \newline \url{https://render.com} \\
+Despliegue de software \newline (Alojamiento de contenedores) & Render & Plataforma PaaS de despliegue para la ejecución del contenedor Dockerizado de la API RESTful de Spring Boot. & PaaS Cloud (Free Tier) \newline \url{https://render.com} \\
 
 Despliegue de software \newline (Base de datos en la nube) & Filess.io & Servicio DBaaS para el alojamiento administrado de la base de datos PostgreSQL 15.6 con soporte SSL. & DBaaS Cloud (Free Tier) \newline \url{https://filess.io} \\
 
@@ -88,7 +88,7 @@ Documentación de software & Pandoc + \newline XeLaTeX & Motor de procesamiento 
 
 A continuación, se sintetizan las consideraciones técnicas y de runtime adoptadas para cada área operativa:
 
-* **Gestión de proyectos (*Project Management*):** Uso de Trello para la administración del Product Backlog (89 ítems) y tableros Kanban por Sprint; Arcadia To-Do como plataforma in-house para la asignación de tareas operativas internas, control de fechas límite y repositorio de enlaces documentales; complementado con Discord para la comunicación técnica sincrónica de ArcadiaDevs.
+* **Gestión de proyectos (*Project Management*):** Uso de Trello para la administración del Product Backlog (167 ítems) y tableros Kanban por Sprint; Arcadia To-Do como plataforma in-house para la asignación de tareas operativas internas, control de fechas límite y repositorio de enlaces documentales; complementado con Discord para la comunicación técnica sincrónica de ArcadiaDevs.
 * **Gestión de requisitos (*Requirements Management*):** Miro para la facilitación colaborativa del Big Picture EventStorming y definición de eventos de dominio; UXPressia para el modelado de artefactos de diseño centrado en el usuario (Personas, Journey Maps e Impact Maps); y Lucidchart para los Bounded Context Canvases y flujos de navegación (User Flows y Wireflows).
 * **Diseño UX/UI de producto (*Product UX/UI Design*):** Figma como estándar de diseño atómico basado en Material Design 3, definiendo componentes modulares, paleta cromática contextual (tonos tierra y verde olivo) y prototipos interactivos de alta fidelidad para Android y web.
 * **Desarrollo de software (Backend y base de datos):** Estandarización corporativa en OpenJDK 21 LTS (Eclipse Temurin) enlazado a la variable de entorno `JAVA_HOME`. Desarrollo sobre IntelliJ IDEA con Spring Boot 4 (v4.1.1) y Spring Data JPA, utilizando PostgreSQL 15.6 como motor relacional transaccional en entorno local.
@@ -121,10 +121,6 @@ Se utiliza GitHub bajo la organización institucional `upc-pre-1acc0238-2620-495
 * **Web Services & Platform Backend (`viora-platform`):** Centraliza la lógica de negocio y arquitectura modular construida en Java 21 con Spring Boot 4 (v4.1.1) y Spring Data JPA. Comprende los doce componentes de backend, la persistencia relacional sobre PostgreSQL 15.6 y la documentación interactiva OpenAPI/Swagger.
   \par \vspace{0.08cm}
   \url{https://github.com/upc-pre-1acc0238-2620-4951-arcadiadevs/viora-platform}
-
-* **IoT Telemetry Simulator (`viora-telemetry-simulator`):** Repositorio dedicado al servicio ejecutable autónomo en Java/Docker que simula el comportamiento de los nodos sensores en campo. Genera lecturas sintéticas periódicas de temperatura, humedad ambiental y humedad del suelo, despachándolas vía HTTP REST hacia el Backend API.
-  \par \vspace{0.08cm}
-  \url{https://github.com/upc-pre-1acc0238-2620-4951-arcadiadevs/viora-telemetry-simulator}
 
 * **Acceptance Testing Suite (`viora-acceptance-tests`):** Repositorio enfocado en el aseguramiento de calidad del software mediante pruebas automatizadas de aceptación basadas en comportamiento (BDD), orquestadas con Cucumber JVM y sintaxis Gherkin.
   \par \vspace{0.08cm}
@@ -231,7 +227,7 @@ Para las hojas de estilo de la Landing Page, se adoptan las directrices de @goog
 #### Lógica del servidor: Java y Spring Boot
 &nbsp;
 
-El desarrollo del Backend API en el repositorio `viora-platform` y del simulador `viora-telemetry-simulator` se fundamenta en la @googlejava y en las convenciones arquitectónicas de @springbootfeatures:
+El desarrollo del Backend API en el repositorio `viora-platform` se fundamenta en la @googlejava y en las convenciones arquitectónicas de @springbootfeatures:
 
 * **Convenciones de nomenclatura:** Los nombres de clases, interfaces y tipos enumerados se escriben en *UpperCamelCase* (ej. `CropLoadAssessmentService`, `TelemetryRecord`). Los métodos y variables locales adoptan *lowerCamelCase* (ej. `calculateBearingIndex`, `plotId`). Las constantes inmutables y valores de enumeración se definen en mayúsculas sostenidas con guion bajo (*CONSTANT\_CASE*, ej. `MAX_SAMPLE_INTERVAL_HOURS`).
 * **Bloques y control de flujo:** Es obligatorio el uso de llaves delimitadoras `{}` en todas las estructuras de control (`if`, `else`, `for`, `while`), incluso en sentencias que contengan una única instrucción.
@@ -348,7 +344,7 @@ Bajo esta modalidad, cada vez que el servicio web de Spring Boot se inicializa e
 
 \noindent \textbf{Simulador de telemetría IoT:}
 
-El simulador de los nodos virtuales de parcela se ejecuta dentro del propio servicio `viora-platform`, como una tarea programada del contexto de telemetría. Genera lecturas sintéticas etiquetadas de clima y suelo para cada nodo virtual registrado y las guarda junto con su procedencia, por lo que no requiere un servicio aparte en Render.
+El simulador de los nodos virtuales de parcela se ejecuta dentro del propio servicio `viora-platform`, en el contexto de telemetría. Cuando se consulta la telemetría de una parcela, completa las horas de la última semana que no tienen lectura con el clima observado por Open-Meteo en el centroide de la parcela y ajusta la humedad del suelo según la calibración de la sonda activa. No sobrescribe lecturas existentes ni requiere un servicio aparte en Render.
 
 \noindent \textbf{Punto de acceso en producción de la API:}
 
