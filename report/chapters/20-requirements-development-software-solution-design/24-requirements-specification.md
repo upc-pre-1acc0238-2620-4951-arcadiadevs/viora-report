@@ -3798,47 +3798,56 @@ A continuación, se presentan las Historias Técnicas (\textit{Technical Stories
 
 ### Impact Mapping
 
-En esta sección se presenta el Impact Mapping del ecosistema Viora, el cual articula los objetivos estratégicos de negocio con las funcionalidades y requisitos de software a desarrollar. Mediante este mapa se conectan las metas de validación comercial, tracción del modelo SaaS y fidelización de convenios institucionales con los User Personas definidos (Teodoro Mamani como productor olivarero y Rubén Ticona como gestor técnico de cooperativa), identificando los impactos conductuales y los entregables de software necesarios para mitigar la vecería prolongada y brindar soporte agronómico y logístico en campo (una parte del mapa por figura, de la \autoref{fig:im-1} a la \autoref{fig:im-6}).
+En esta sección se presenta el Impact Mapping del ecosistema Viora, el cual articula los objetivos estratégicos de negocio con las funcionalidades y requisitos de software a desarrollar. Mediante este mapa se conectan las metas de validación comercial, tracción del modelo SaaS y fidelización de convenios institucionales con los User Personas definidos (Teodoro Mamani como productor olivarero y Rubén Ticona como gestor técnico de cooperativa), identificando los impactos conductuales y los entregables de software necesarios para mitigar la vecería prolongada y brindar soporte agronómico y logístico en campo (dos partes del mapa por figura, de la \autoref{fig:im-1} a la \autoref{fig:im-3}).
 
 \begin{figure}[H]
-\caption{Impact Mapping de Viora - Parte 1 de 6.} \label{fig:im-1}
+\caption{Impact Mapping de Viora, partes 1 y 2 de 6.} \label{fig:im-1}
 \centering
-\includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{report/assets/impact-mapping/im-1.png}
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{report/assets/impact-mapping/im-1.png}
+\caption*{(a) Parte 1 de 6.}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{report/assets/impact-mapping/im-2.png}
+\caption*{(b) Parte 2 de 6.}
+\end{minipage}
 \caption*{\textit{Nota.} Elaboración propia.}
 \end{figure}
 
 \begin{figure}[H]
-\caption{Impact Mapping de Viora - Parte 2 de 6.} \label{fig:im-2}
+\caption{Impact Mapping de Viora, partes 3 y 4 de 6.} \label{fig:im-2}
 \centering
-\includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{report/assets/impact-mapping/im-2.png}
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{report/assets/impact-mapping/im-3.png}
+\caption*{(a) Parte 3 de 6.}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{report/assets/impact-mapping/im-4.png}
+\caption*{(b) Parte 4 de 6.}
+\end{minipage}
 \caption*{\textit{Nota.} Elaboración propia.}
 \end{figure}
 
 \begin{figure}[H]
-\caption{Impact Mapping de Viora - Parte 3 de 6.} \label{fig:im-3}
+\caption{Impact Mapping de Viora, partes 5 y 6 de 6.} \label{fig:im-3}
 \centering
-\includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{report/assets/impact-mapping/im-3.png}
-\caption*{\textit{Nota.} Elaboración propia.}
-\end{figure}
-
-\begin{figure}[H]
-\caption{Impact Mapping de Viora - Parte 4 de 6.} \label{fig:im-4}
+\begin{minipage}[t]{0.48\textwidth}
 \centering
-\includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{report/assets/impact-mapping/im-4.png}
-\caption*{\textit{Nota.} Elaboración propia.}
-\end{figure}
-
-\begin{figure}[H]
-\caption{Impact Mapping de Viora - Parte 5 de 6.} \label{fig:im-5}
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{report/assets/impact-mapping/im-5.png}
+\caption*{(a) Parte 5 de 6.}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
 \centering
-\includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{report/assets/impact-mapping/im-5.png}
-\caption*{\textit{Nota.} Elaboración propia.}
-\end{figure}
-
-\begin{figure}[H]
-\caption{Impact Mapping de Viora - Parte 6 de 6.} \label{fig:im-6}
-\centering
-\includegraphics[width=\textwidth,height=0.80\textheight,keepaspectratio]{report/assets/impact-mapping/im-6.png}
+\includegraphics[width=\linewidth,height=0.76\textheight,keepaspectratio]{report/assets/impact-mapping/im-6.png}
+\caption*{(b) Parte 6 de 6.}
+\end{minipage}
 \caption*{\textit{Nota.} Elaboración propia.}
 \end{figure}
 
