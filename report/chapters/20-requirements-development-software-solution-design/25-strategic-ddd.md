@@ -622,7 +622,6 @@ Para mejorar la organización del dominio y facilitar una comunicación consiste
  
 
 ### Context Mapping
-&nbsp;
 
 Una vez delimitadas las fronteras y responsabilidades en los Bounded Context Canvases, el diseño estratégico de Domain-Driven Design exige formalizar el \textit{Context Map} (Mapa de Contextos). Este artefacto modela la topología global del ecosistema Viora, definiendo la naturaleza técnica y organizativa de las relaciones de integración, los flujos de dependencia (\textit{Upstream / Downstream}) y los patrones de frontera aplicados para salvaguardar la integridad de los modelos de dominio.
 
